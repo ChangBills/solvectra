@@ -12,7 +12,7 @@ Situación problema: «De estudiante de ingeniería a consultor en energía sola
 - `css/solvectra.css`: identidad Solvectra, modo oscuro y animaciones.
 - `js/tema.js`: modo claro/oscuro y animaciones de navegación (adaptado de ATLAS).
 - `js/estimador.js`: estimador rápido de paneles. Las fórmulas están comentadas al inicio del archivo.
-- `assets/`: logos y fotos de mediciones propias del panel Epcom PRO-10012.
+- `assets/`: logos de la marca.
 
 ## Verlo en tu computadora
 
