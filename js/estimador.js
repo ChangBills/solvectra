@@ -30,6 +30,38 @@
 
   function pon(id, txt) { $(id).textContent = txt; }
 
+  /* ---------- Vista: paneles que aparecen uno por uno y barra de cobertura ---------- */
+  const MAX_VIS = 48;                                   // más de 48 paneles: se dibujan 47 y una ficha «+N»
+  const cajaP = $('r-paneles'), barra = $('r-barra'), cobTxt = $('r-cob');
+  let nPrevio = -1;
+  function dibuja(n, cobertura) {
+    if (cajaP && n !== nPrevio) {
+      const vis = n > MAX_VIS ? MAX_VIS - 1 : n;
+      const ya = cajaP.querySelectorAll('.pv').length;
+      cajaP.querySelectorAll('.pv-mas').forEach((e) => e.remove());
+      // quita los que sobran; agrega los que faltan con un pequeño retraso escalonado
+      [...cajaP.querySelectorAll('.pv')].slice(vis).forEach((e) => e.remove());
+      for (let i = ya; i < vis; i++) {
+        const d = document.createElement('span');
+        d.className = 'pv';
+        d.style.setProperty('--i', String(Math.min(i - ya, 24)));
+        cajaP.appendChild(d);
+      }
+      if (n > MAX_VIS) {
+        const m = document.createElement('span');
+        m.className = 'pv-mas'; m.textContent = `+${f0.format(n - vis)}`;
+        cajaP.appendChild(m);
+      }
+      nPrevio = n;
+    }
+    if (barra) {
+      const pct = cobertura === null ? 0 : Math.min(100, cobertura);
+      barra.style.transform = `scaleX(${(pct / 100).toFixed(3)})`;
+      barra.classList.toggle('llena', cobertura !== null && cobertura >= 100);
+    }
+    if (cobTxt) cobTxt.textContent = cobertura === null ? '—' : `${f0.format(Math.min(999, cobertura))} %`;
+  }
+
   function calcula() {
     const consumo = num('c-consumo', 1, 1e7);
     const dias = Number($('c-dias').value) || 60;
@@ -49,6 +81,7 @@
       if (panel === null) faltan.push('potencia del panel');
       if (pr === null) faltan.push('PR entre 0.5 y 1');
       pon('r-n-sub', `Falta: ${faltan.join(', ')}.`);
+      dibuja(0, null);
       return;
     }
 
@@ -59,6 +92,7 @@
     const cobertura = Math.min(gen, eDia);
 
     pon('r-n', f0.format(n));
+    dibuja(n, (100 * gen) / eDia);
     pon('r-n-sub', `de ${f0.format(panel)} W · cubren ${f0.format(Math.min(999, (100 * gen) / eDia))} % de tu consumo estimado`);
     pon('r-pfv', `${f2.format(pfv)} kW`);
     pon('r-pinst', `${f2.format(pinst)} kW`);

@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/solvectra.css?v=20261120">
+  <link rel="stylesheet" href="css/solvectra.css?v=20261122">
   <script>
     /* Intro: (1) «cine»: intro de pantalla completa (js/intro.js): el sol gira alrededor del panel, choca y forma el logo.
        (2) «hi-on/hi-ya»: al terminar, el logo, el nombre y la frase del hero entran con fade + rise.
@@ -40,13 +40,25 @@
       <a href="#preguntas">Preguntas</a>
     </nav>
     <div class="barra-acciones">
-      <a class="btn btn-primario btn-chico" href="#cotizador">Calcula tu sistema</a>
+      <a class="btn btn-primario btn-chico" href="#cotizador">Calcula<span class="cta-larga"> tu sistema</span></a>
       <button type="button" class="tema-btn" id="tema-btn" aria-label="Activar modo oscuro" aria-pressed="false">
         <svg class="ico-luna" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="currentColor"/></svg>
         <svg class="ico-sol" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       </button>
+      <button type="button" class="menu-btn" id="menu-btn" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu-movil"><span></span><span></span><span></span></button>
     </div>
   </div>
+  <nav class="menu-movil" id="menu-movil" aria-label="Secciones" hidden>
+    <ul>
+      <li style="--n:0"><a href="#nosotros"><span>01</span>Nosotros</a></li>
+      <li style="--n:1"><a href="#servicio"><span>02</span>Servicio</a></li>
+      <li style="--n:2"><a href="#proceso"><span>03</span>Proceso</a></li>
+      <li style="--n:3"><a href="#cotizador"><span>04</span>Cotizador</a></li>
+      <li style="--n:4"><a href="#confianza"><span>05</span>Confianza</a></li>
+      <li style="--n:5"><a href="#preguntas"><span>06</span>Preguntas</a></li>
+    </ul>
+    <a class="btn btn-primario menu-movil-cta" href="#cotizador" style="--n:6">Calcula tu sistema solar</a>
+  </nav>
 </header>
 
 <main id="contenido">
@@ -413,6 +425,11 @@
             <span class="k">Paneles necesarios <span class="sello calculo">Cálculo</span></span>
             <output id="r-n" class="v-grande">—</output>
             <span class="k-sub" id="r-n-sub">Completa tus datos para ver el resultado.</span>
+            <div class="viz" id="r-viz" aria-hidden="true">
+              <div class="viz-paneles" id="r-paneles"></div>
+              <div class="viz-cob"><span class="viz-cob-k">Cobertura de tu consumo</span><span class="viz-cob-v" id="r-cob">—</span></div>
+              <div class="viz-barra"><i id="r-barra"></i></div>
+            </div>
           </div>
           <div class="res-rej">
             <div class="res"><span class="k">Energía diaria</span><output id="r-edia">—</output></div>
@@ -564,9 +581,10 @@
 
 <a class="arriba" href="#inicio" aria-label="Volver arriba">↑</a>
 <script>(function(){var b=document.querySelector(".arriba");if(!b)return;function f(){b.classList.toggle("visible",scrollY>innerHeight*0.8);}addEventListener("scroll",f,{passive:true});f();})();</script>
+<script src="js/menu.js?v=20261122"></script>
 <script src="js/escena.js?v=20261119"></script>
 <script src="js/tema.js?v=20261119"></script>
 <script src="js/servicio.js?v=20261117"></script>
-<script src="js/estimador.js?v=20261117"></script>
+<script src="js/estimador.js?v=20261122"></script>
 </body>
 </html>
