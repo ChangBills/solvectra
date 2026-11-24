@@ -10,12 +10,13 @@
 
   /* ---------- Colores ---------- */
   const COL = {
-    pasto: 0xA9C48F, banqueta: 0xD9DDE3, muro: 0xF4F1EA, muroInt: 0xEDE7DC, piso: [0xE9DCC6, 0xDDE7F0, 0xE6E1EF, 0xDCEBE3],
-    techo: 0x8A5A44, techoBorde: 0x6E4535, marcoPanel: 0xC9D3DE, ventana: 0x9FC7EE, puerta: 0x6E4B36,
+    pasto: 0x7DBF5A, banqueta: 0xE4DED2, muro: 0xFFF1DC, muroInt: 0xF6EBDD, piso: [0xC99A68, 0xE9EEF2, 0xD9C7E8, 0xCFEDE3],
+    techo: 0xC8553D, techoBorde: 0x9E3F2C, marcoPanel: 0xC9D3DE, ventana: 0x9FD2F5, puerta: 0x0F4DBC,
     blanco: 0xF6F7F9, negro: 0x1D2330, gris: 0x8E99A8, azul: 0x0F4DBC, amarillo: 0xFFC22E, ambar: 0xF5A300, cian: 0x19C3E6
   };
 
   let renderer, escena, camara, controles, contenedor, etiquetasDiv;
+  let matVentana, matFarol, luzFarol, cielo, estrellas, nubes = [], arboles = [], agua, tAgua;
   let casa, techoG, techoSurG, techoCochG, aparatosG, cocheraG, autoG, flujoG, solG, camino;
   let luzSol, luzHemi, luzFocos;
   const aparatos = {};                 // id → { g, brillo: [materiales], gira: [mallas], encendido }
@@ -73,7 +74,11 @@
      Construcción
      ====================================================================== */
   function construyeSuelo() {
-    const suelo = new T.Mesh(new T.CircleGeometry(70, 64), mat(COL.pasto, { roughness: 1 }));
+    const cv = document.createElement('canvas'); cv.width = cv.height = 256; const g2 = cv.getContext('2d');
+    g2.fillStyle = '#6AB04A'; g2.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 2600; i++) { const v = Math.random(); g2.fillStyle = v < 0.5 ? 'rgba(98,170,70,.55)' : v < 0.85 ? 'rgba(150,205,105,.5)' : 'rgba(70,140,60,.5)'; g2.fillRect(Math.random() * 256, Math.random() * 256, 2 + Math.random() * 3, 2 + Math.random() * 3); }
+    const texPasto = new T.CanvasTexture(cv); texPasto.wrapS = texPasto.wrapT = T.RepeatWrapping; texPasto.repeat.set(26, 26); texPasto.encoding = T.sRGBEncoding;
+    const suelo = new T.Mesh(new T.CircleGeometry(70, 64), mat(0xffffff, { map: texPasto, roughness: 1 }));
     suelo.rotation.x = -Math.PI / 2; suelo.receiveShadow = true; escena.add(suelo);
     /* rosa de los vientos (fija al mundo) */
     const rosa = new T.Group();
@@ -87,7 +92,7 @@
 
   function construyeCasa() {
     casa = new T.Group(); escena.add(casa);
-    const mMuro = mat(COL.muro), mMuroI = mat(COL.muroInt), mVent = mat(COL.ventana, { roughness: 0.2, metalness: 0.1, emissive: 0x0a1a33, emissiveIntensity: 0.3 });
+    const mMuro = mat(COL.muro), mMuroI = mat(COL.muroInt), mVent = matVentana = mat(COL.ventana, { roughness: 0.15, metalness: 0.2, emissive: 0xFFB54A, emissiveIntensity: 0 });
     const H = 3, e = 0.2;
     /* banqueta y cochera */
     caja(15.4, 0.12, 11.4, mat(COL.banqueta), 0, 0.06, 0, casa);
@@ -107,6 +112,16 @@
     [[-5, 5.12], [3.8, 5.12], [5.8, 5.12]].forEach(([x, z]) => caja(1.5, 1.1, 0.06, mVent, x, 1.7, z, casa));
     [[-4, -5.12], [4, -5.12]].forEach(([x, z]) => caja(1.5, 1.1, 0.06, mVent, x, 1.7, z, casa));
     caja(0.06, 1.1, 1.6, mVent, -7.12, 1.7, 2.5, casa);
+    /* zócalo de color, marcos de ventana, toldo y jardineras */
+    const zoc = mat(0xC8553D, { roughness: 0.8 });
+    caja(14.1, 0.45, 0.24, zoc, 0, 0.35, 5.02, casa); caja(14.1, 0.45, 0.24, zoc, 0, 0.35, -5.02, casa);
+    caja(0.24, 0.45, 10.1, zoc, -7.02, 0.35, 0, casa); caja(0.24, 0.45, 10.1, zoc, 7.02, 0.35, 0, casa);
+    const marco = mat(0xFFFFFF, { roughness: 0.5 });
+    [[-5, 5.14], [3.8, 5.14], [5.8, 5.14]].forEach(([x, z]) => { caja(1.7, 0.1, 0.1, marco, x, 2.3, z, casa); caja(1.7, 0.1, 0.1, marco, x, 1.1, z, casa); });
+    const toldo = new T.Mesh(new T.BoxGeometry(2.2, 0.08, 0.9), mat(0xFFC22E, { roughness: 0.6 }));
+    toldo.position.set(-5, 2.55, 5.45); toldo.rotation.x = 0.35; toldo.castShadow = true; casa.add(toldo);
+    caja(1.6, 0.12, 0.7, mat(0xF5A300), -1.4, 2.35, 5.35, casa);                          // marquesina sobre la puerta
+    caja(0.12, 0.12, 0.12, mat(0xFFE9A8, { emissive: 0xFFC22E, emissiveIntensity: 0.6 }), -0.65, 2.0, 5.16, casa);   // lámpara de la entrada
     /* cochera: tres muros, frente abierto */
     cocheraG = new T.Group(); casa.add(cocheraG);
     caja(e, 2.8, 6, mMuro, 11.5, 1.4, 2, cocheraG);
@@ -319,8 +334,8 @@
     solG.position.copy(dir).multiplyScalar(62); solG.visible = s.alt > -0.05;
     luzSol.position.copy(dir).multiplyScalar(40); luzSol.target.position.set(2, 0, 0);
     const a = Math.max(0, Math.sin(s.alt));
-    luzSol.intensity = s.alt > 0 ? 0.4 + 1.5 * Math.min(1, a * 1.6) : 0;
-    luzHemi.intensity = 0.18 + 0.5 * Math.min(1, a * 2.2);
+    luzSol.intensity = s.alt > 0 ? 0.35 + 0.72 * Math.min(1, a * 1.6) : 0;
+    luzHemi.intensity = 0.1 + 0.3 * Math.min(1, a * 2.2);
     /* color del cielo: noche → amanecer → día */
     const noche = new T.Color(0x0B1630), aurora = new T.Color(0xF2A65A), dia = new T.Color(0x9CC8F2);
     const c = new T.Color();
@@ -328,6 +343,22 @@
     else if (a < 0.25) c.copy(aurora).lerp(dia, a / 0.25);
     else c.copy(dia);
     escena.background = c; escena.fog.color.copy(c);
+    /* noche: 0 de día, 1 de noche cerrada */
+    const n = Math.min(1, Math.max(0, 1 - (s.alt + 0.05) / 0.2));
+    const amanecer = s.alt > -0.05 && a < 0.3 ? 1 - Math.abs(a - 0.08) / 0.22 : 0;
+    if (cielo) {
+      const arr = new T.Color(0x3E8EE0).lerp(new T.Color(0x5A6FB0), Math.max(0, amanecer)).lerp(new T.Color(0x050B1E), n);
+      const hor = new T.Color(0xBFE3FF).lerp(new T.Color(0xFFB070), Math.max(0, amanecer)).lerp(new T.Color(0x1A2B55), n);
+      cielo.material.uniforms.arriba.value.copy(arr).convertSRGBToLinear();
+      cielo.material.uniforms.horizonte.value.copy(hor).convertSRGBToLinear();
+      escena.fog.color.copy(hor);
+      estrellas.material.opacity = n * 0.9;
+      nubes.mat.color.set(0xFFFFFF).lerp(new T.Color(0xFFC9A0), Math.max(0, amanecer) * 0.7).lerp(new T.Color(0x2A3A66), n);
+    }
+    const focosOn = aparatos.focos && aparatos.focos.encendido;
+    if (matVentana) matVentana.emissiveIntensity = n * (focosOn ? 1.1 : 0.3);
+    if (matFarol) { matFarol.emissiveIntensity = 0.05 + n * 1.8; luzFarol.intensity = n * 2.4; }
+    luzHemi.color.set(0xCFE5FF).lerp(new T.Color(0x5D73B8), n); luzHemi.groundColor.set(0x6D7F5A).lerp(new T.Color(0x1B2440), n);
     luzSol.color.set(a < 0.3 ? 0xFFC98A : 0xFFF1D6);
     /* brillo de los paneles según el ángulo de incidencia (orientación real del techo) */
     const ci = C.cosIncidencia(s, estado.beta * RAD, estado.gamma * RAD);
@@ -354,6 +385,97 @@
     for (let i = 0; i < 26; i++) { const s = new T.Mesh(new T.SphereGeometry(0.075, 10, 8), mp); s.userData.u = i / 26; flujoG.add(s); particulas.push(s); }
     const tubo = new T.Mesh(new T.TubeGeometry(ruta, 120, 0.025, 6, false), new T.MeshBasicMaterial({ color: 0xF5A300, transparent: true, opacity: 0.35 }));
     flujoG.add(tubo);
+  }
+
+
+  /* ======================================================================
+     Vida: jardín, calle, alberca, árboles, nubes, cielo y estrellas
+     ====================================================================== */
+  function arbol(x, z, esc, padre) {
+    const g = new T.Group(), tronco = mat(0x7A4E2D, { roughness: 0.9 });
+    const verdes = [0x3FA34D, 0x5CBF60, 0x2E8B3E, 0x7BCB5B];
+    cilindro(0.18 * esc, 1.6 * esc, tronco, 0, 0.8 * esc, 0, g, 8);
+    const copa = new T.Group(); copa.position.y = 1.6 * esc;
+    [[0, 0.9, 0, 1.15], [0.55, 0.55, 0.2, 0.8], [-0.5, 0.6, -0.15, 0.85], [0.1, 1.55, 0.05, 0.75]].forEach(([a, b, c, r], i) => {
+      const m = new T.Mesh(new T.IcosahedronGeometry(r * esc, 1), mat(verdes[(i + Math.round(x)) & 3], { flatShading: true, roughness: 0.85 }));
+      m.position.set(a * esc, b * esc, c * esc); m.castShadow = true; m.receiveShadow = true; copa.add(m);
+    });
+    g.add(copa); g.position.set(x, 0, z); g.userData.fase = Math.random() * 6.28; padre.add(g);
+    arboles.push(copa);
+    return g;
+  }
+  function construyeEntorno() {
+    const ent = new T.Group(); casa.add(ent);
+    /* calle, banqueta, cochera y andador */
+    caja(90, 0.04, 6, mat(0x4A505B, { roughness: 0.95 }), 0, 0.02, 13.5, ent);
+    caja(90, 0.1, 1.8, mat(0xE4DED2), 0, 0.05, 9.7, ent);
+    const raya = mat(0xFFD34E, { roughness: 0.6 });
+    for (let x = -42; x <= 42; x += 4) caja(2, 0.02, 0.18, raya, x, 0.05, 13.5, ent);
+    caja(5, 0.1, 2, mat(0xC7CCD3), 9.25, 0.05, 7.9, ent);
+    [6, 7.1, 8.2].forEach((z) => caja(1.1, 0.08, 0.7, mat(0xD8C7A8), -1.4, 0.06, z, ent));
+    /* arbustos y flores al frente */
+    const arb = [0x3FA34D, 0x2E8B3E, 0x5CBF60], flores = [0xFF6B9A, 0xFFC22E, 0xB57BFF, 0xFF7A45, 0xFFFFFF, 0x19C3E6];
+    [-6.3, -3.4, 0.6, 2.4, 4.8, 6.4].forEach((x, i) => {
+      const b = new T.Mesh(new T.IcosahedronGeometry(0.5, 1), mat(arb[i % 3], { flatShading: true }));
+      b.position.set(x, 0.42, 5.75); b.scale.set(1.2, 0.85, 1); b.castShadow = true; ent.add(b);
+      for (let k = 0; k < 6; k++) {
+        const f = new T.Mesh(new T.SphereGeometry(0.1, 8, 6), mat(flores[(i + k) % flores.length], { roughness: 0.6 }));
+        f.position.set(x - 0.6 + Math.random() * 1.2, 0.2 + Math.random() * 0.15, 6.35 + Math.random() * 0.45); ent.add(f);
+      }
+    });
+    /* buzón y farol de la calle */
+    cilindro(0.05, 1, mat(0x5B6472), 0.4, 0.5, 8.5, ent, 8); caja(0.4, 0.3, 0.55, mat(0xE5484D, { roughness: 0.5 }), 0.4, 1.1, 8.5, ent);
+    cilindro(0.08, 4.4, mat(0x2B2F36), -4.5, 2.2, 9.9, ent, 10);
+    caja(0.9, 0.08, 0.08, mat(0x2B2F36), -4.1, 4.35, 9.9, ent);
+    matFarol = mat(0xFFF1C9, { emissive: 0xFFC56B, emissiveIntensity: 0.05 });
+    caja(0.42, 0.16, 0.3, matFarol, -3.7, 4.25, 9.9, ent);
+    luzFarol = new T.PointLight(0xFFCB80, 0, 16, 1.6); luzFarol.position.set(-3.7, 4, 9.9); ent.add(luzFarol);
+    /* alberca en el patio de atrás */
+    caja(7, 0.3, 4.4, mat(0xEDE6D8), -2.2, 0.15, -9.6, ent);
+    const cv = document.createElement('canvas'); cv.width = cv.height = 128; const x = cv.getContext('2d');
+    x.fillStyle = '#3EC5E8'; x.fillRect(0, 0, 128, 128); x.strokeStyle = 'rgba(255,255,255,.45)'; x.lineWidth = 2;
+    for (let i = 0; i < 9; i++) { x.beginPath(); for (let u = 0; u <= 128; u += 8) x.lineTo(u, 8 + i * 14 + Math.sin(u / 11 + i) * 4); x.stroke(); }
+    tAgua = new T.CanvasTexture(cv); tAgua.wrapS = tAgua.wrapT = T.RepeatWrapping; tAgua.repeat.set(2, 1.3); tAgua.encoding = T.sRGBEncoding;
+    agua = new T.Mesh(new T.PlaneGeometry(6.2, 3.6), mat(0xffffff, { map: tAgua, roughness: 0.08, metalness: 0.1, emissive: 0x19C3E6, emissiveIntensity: 0.12 }));
+    agua.rotation.x = -Math.PI / 2; agua.position.set(-2.2, 0.31, -9.6); agua.receiveShadow = true; ent.add(agua);
+    caja(1.1, 0.12, 1.9, mat(0xFFC22E), 2.4, 0.4, -9.4, ent);           // camastro
+    /* seto al fondo y árboles */
+    caja(36, 0.9, 0.8, mat(0x2E8B3E, { roughness: 0.9 }), 0, 0.45, -14.5, ent);
+    [[-11.5, -3, 1.1], [-12.5, 4.5, 1.25], [-9.5, -11, 1.3], [5.5, -11.5, 1.05], [13.5, -6.5, 1.2], [15.5, 1.5, 1.0], [-14, 9.5, 1.15], [16, 7.5, 0.9]]
+      .forEach(([ax, az, e]) => arbol(ax, az, e, ent));
+    /* detalles de interior: tapete, cojines, colcha, planta */
+    caja(2.8, 0.02, 1.9, mat(0xFFD166, { roughness: 1 }), -4, 0.17, 2.3, casa);
+    caja(0.5, 0.35, 0.18, mat(0xFFC22E), -4.7, 0.82, 4.1, casa); caja(0.5, 0.35, 0.18, mat(0x19C3E6), -3.3, 0.82, 4.1, casa);
+    caja(2.15, 0.08, 1.9, mat(0x8EC5FF), -4.6, 0.68, -3.1, casa); caja(1.6, 0.14, 0.45, mat(0xFFFFFF), -4.6, 0.72, -4.1, casa);
+    cilindro(0.22, 0.4, mat(0xC8553D), -6.4, 0.36, 4.4, casa, 12);
+    const hoja = new T.Mesh(new T.IcosahedronGeometry(0.42, 1), mat(0x3FA34D, { flatShading: true })); hoja.position.set(-6.4, 0.85, 4.4); hoja.castShadow = true; casa.add(hoja);
+    caja(0.9, 0.04, 0.9, mat(0xF2F6F9), 4, 0.17, 2.6, casa);                       // tapete de cocina
+  }
+
+  function construyeCielo() {
+    cielo = new T.Mesh(new T.SphereGeometry(170, 32, 16), new T.ShaderMaterial({
+      side: T.BackSide, depthWrite: false, fog: false,
+      uniforms: { arriba: { value: new T.Color(0x3E8EE0) }, horizonte: { value: new T.Color(0xBFE3FF) } },
+      vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: 'uniform vec3 arriba; uniform vec3 horizonte; varying vec3 vP; void main(){ float h = clamp(vP.y, 0.0, 1.0); gl_FragColor = linearToOutputTexel(vec4(mix(horizonte, arriba, pow(h, 0.55)), 1.0)); }'
+    }));
+    escena.add(cielo);
+    /* estrellas (solo se ven de noche) */
+    const pts = [];
+    for (let i = 0; i < 500; i++) { const a = Math.random() * 6.283, b = Math.acos(Math.random() * 0.95); pts.push(150 * Math.sin(b) * Math.cos(a), 150 * Math.cos(b), 150 * Math.sin(b) * Math.sin(a)); }
+    const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(pts, 3));
+    estrellas = new T.Points(geo, new T.PointsMaterial({ color: 0xFFFFFF, size: 2, sizeAttenuation: false, transparent: true, opacity: 0, fog: false, depthWrite: false }));
+    escena.add(estrellas);
+    /* nubes que pasan */
+    const mn = new T.MeshLambertMaterial({ color: 0xFFFFFF, flatShading: true, transparent: true, opacity: 0.95, fog: false });
+    for (let i = 0; i < 8; i++) {
+      const n = new T.Group();
+      const k = 4 + (i % 3);
+      for (let j = 0; j < k; j++) { const m = new T.Mesh(new T.IcosahedronGeometry(2 + Math.random() * 1.6, 1), mn); m.position.set(j * 2.4 - k * 1.2, Math.random() * 1.2, (Math.random() - 0.5) * 2.4); m.scale.y = 0.7; n.add(m); }
+      n.position.set(-90 + i * 24 + Math.random() * 10, 26 + Math.random() * 10, -55 + Math.random() * 80);
+      n.userData.v = 0.8 + Math.random() * 1.1; escena.add(n); nubes.push(n);
+    }
+    nubes.mat = mn;
   }
 
   /* ======================================================================
@@ -405,7 +527,7 @@
     techoAlto += (techoAltoMeta - techoAlto) * Math.min(1, dt * 6);
     if (techoG) {
       techoG.position.y = techoAlto;
-      const op = 1 - Math.min(1, techoAlto / 5) * 0.82;
+      const op = 1 - Math.min(1, techoAlto / 5) * 0.93;
       techoG.traverse((o) => { if (!o.isMesh) return; (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => { if (m.transparent) m.opacity = op; }); });
     }
     /* aparatos encendidos: ventiladores giran */
@@ -415,6 +537,10 @@
     flujoG.visible = estado.flujo_kW > 0.01 && estado.N > 0;
     particulas.forEach((s) => { const u = (s.userData.u + dt * vel) % 1; s.userData.u = u < 0 || !Number.isFinite(u) ? 0 : u; s.position.copy(ruta.getPointAt(s.userData.u)); });
     if (pantInv) pantInv.emissiveIntensity = estado.flujo_kW > 0.01 ? 0.9 + 0.3 * Math.sin(ahora / 300) : 0.15;
+    const tt = ahora / 1000;
+    arboles.forEach((c) => { const f = c.parent.userData.fase; c.rotation.z = Math.sin(tt * 0.9 + f) * 0.035; c.rotation.x = Math.cos(tt * 0.7 + f) * 0.02; });
+    nubes.forEach((nb) => { nb.position.x += dt * nb.userData.v; if (nb.position.x > 100) nb.position.x = -100; });
+    if (tAgua) { tAgua.offset.x = (tt * 0.03) % 1; tAgua.offset.y = Math.sin(tt * 0.6) * 0.02; agua.material.emissiveIntensity = 0.1 + 0.05 * Math.sin(tt * 2); }
     controles.update();
     renderer.render(escena, camara);
     actualizaEtiquetas();
@@ -428,7 +554,7 @@
     renderer = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
-    renderer.outputEncoding = T.sRGBEncoding; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+    renderer.outputEncoding = T.sRGBEncoding; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.92;
     el.appendChild(renderer.domElement);
     etiquetasDiv = document.createElement('div'); etiquetasDiv.className = 'et3d-capa'; el.appendChild(etiquetasDiv);
     escena = new T.Scene(); escena.fog = new T.Fog(0x9CC8F2, 70, 150);
@@ -438,7 +564,7 @@
     controles.enableDamping = true; controles.dampingFactor = 0.08; controles.maxPolarAngle = Math.PI * 0.48; controles.minDistance = 6; controles.maxDistance = 70;
     controles.target.set(2, 1.5, 0);
     controles.addEventListener('start', () => { vuelo = null; });
-    construyeSuelo(); construyeSol(); construyeCasa(); construyeAparatos(); construyeCochera(); construyeFlujo();
+    construyeSuelo(); construyeCielo(); construyeSol(); construyeCasa(); construyeEntorno(); construyeAparatos(); construyeCochera(); construyeFlujo();
     [['Sala', [-3.5, 1.4, 2.6], 'interior'], ['Cocina', [3.5, 1.9, 2.6], 'interior'], ['Recámara', [-3.5, 1.6, -2.4], 'interior'], ['Lavado', [3.5, 1.6, -2.4], 'interior'],
      ['Inversor', [8.3, 2.4, -0.7], 'siempre'], ['Baterías', [10.3, 1.6, -0.6], 'bat'], ['Cargador', [11.2, 1.9, 3.6], 'auto']].forEach(([t, p, m]) => etiqueta(t, p, m));
     actualizaSol(); dibujaCamino();
@@ -479,7 +605,7 @@
     setAparato(id, on) {
       const a = aparatos[id]; if (!a) return; a.encendido = on;
       a.brillos.forEach((m) => { m.emissiveIntensity = on ? (id === 'focos' ? 1.4 : 0.95) : 0; });
-      if (id === 'focos') luzFocos.intensity = on ? 0.9 : 0;
+      if (id === 'focos') { luzFocos.intensity = on ? 0.9 : 0; actualizaSol(); }
       if (on) { const g = a.g, s0 = g.scale.x || 1; const ini = performance.now(); anim.push((t) => { const u = Math.min(1, (t - ini) / 380); g.scale.setScalar(s0 * (1 + 0.18 * Math.sin(u * Math.PI))); return u < 1; }); }
     },
     setInversores(q) { estado.inv = q; dibujaInvBat(); },
