@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/solvectra.css?v=20261124">
-  <link rel="stylesheet" href="css/cotizador.css?v=20261124c">
+  <link rel="stylesheet" href="css/cotizador.css?v=20261124e">
   <script>(function(){try{var t=localStorage.getItem("solvectra-tema");if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"oscuro":"claro";document.documentElement.dataset.tema=t;}catch(e){}})();</script>
 </head>
 <body class="cot">
@@ -30,13 +30,13 @@
   <!-- ================= Panel izquierdo ================= -->
   <aside class="cot-panel" aria-label="Ajustes de tu sistema">
     <nav class="cot-pasos" aria-label="Pasos del cotizador">
-      <button type="button" class="cot-paso activo" data-paso="consumo"><span class="cp-n">1</span><span class="cp-t">Consumo</span><span class="cp-v" id="pv-consumo">—</span></button>
-      <button type="button" class="cot-paso" data-paso="sol"><span class="cp-n">2</span><span class="cp-t">Sol y orientación</span><span class="cp-v" id="pv-sol">—</span></button>
-      <button type="button" class="cot-paso" data-paso="paneles"><span class="cp-n">3</span><span class="cp-t">Paneles</span><span class="cp-v" id="pv-paneles">—</span></button>
-      <button type="button" class="cot-paso" data-paso="inversor"><span class="cp-n">4</span><span class="cp-t">Inversor</span><span class="cp-v" id="pv-inversor">—</span></button>
-      <button type="button" class="cot-paso" data-paso="baterias"><span class="cp-n">5</span><span class="cp-t">Baterías</span><span class="cp-v" id="pv-baterias">—</span></button>
-      <button type="button" class="cot-paso" data-paso="auto"><span class="cp-n">6</span><span class="cp-t">Auto eléctrico</span><span class="cp-v" id="pv-auto">—</span></button>
-      <button type="button" class="cot-paso" data-paso="precio"><span class="cp-n">7</span><span class="cp-t">Presupuesto y retorno</span><span class="cp-v" id="pv-precio">—</span></button>
+      <button type="button" class="cot-paso activo" data-paso="consumo"><span class="cp-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7Z"/></svg><i>1</i></span><span class="cp-t">Consumo</span><span class="cp-v" id="pv-consumo">—</span></button>
+      <button type="button" class="cot-paso" data-paso="sol"><span class="cp-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><i>2</i></span><span class="cp-t">Sol y orientación</span><span class="cp-v" id="pv-sol">—</span></button>
+      <button type="button" class="cot-paso" data-paso="paneles"><span class="cp-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18 6 6h12l3 12Z"/><path d="M4.5 12h15M10 6l-1 12M14 6l1 12"/></svg><i>3</i></span><span class="cp-t">Paneles</span><span class="cp-v" id="pv-paneles">—</span></button>
+      <button type="button" class="cot-paso" data-paso="inversor"><span class="cp-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 10c1.3-2 2.7 2 4 0s2.7 2 4 0M8 15h8"/></svg><i>4</i></span><span class="cp-t">Inversor</span><span class="cp-v" id="pv-inversor">—</span></button>
+      <button type="button" class="cot-paso" data-paso="baterias"><span class="cp-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="16" height="11" rx="2"/><path d="M21 11v3M7 12.5h3M8.5 11v3M13 12.5h3"/></svg><i>5</i></span><span class="cp-t">Baterías</span><span class="cp-v" id="pv-baterias">—</span></button>
+      <button type="button" class="cot-paso" data-paso="auto"><span class="cp-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 16V11l2-5h10l2 5v5"/><path d="M3 16h18v2H3ZM5 11h14"/><circle cx="7.5" cy="18.5" r="1.5"/><circle cx="16.5" cy="18.5" r="1.5"/></svg><i>6</i></span><span class="cp-t">Auto eléctrico</span><span class="cp-v" id="pv-auto">—</span></button>
+      <button type="button" class="cot-paso" data-paso="precio"><span class="cp-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16"/><path d="m7 15 4-4 3 3 5-6"/></svg><i>7</i></span><span class="cp-t">Presupuesto y retorno</span><span class="cp-v" id="pv-precio">—</span></button>
     </nav>
 
     <div class="cot-contenido">
@@ -44,10 +44,12 @@
       <section class="cot-sec activa" data-sec="consumo" aria-labelledby="t-consumo">
         <h2 id="t-consumo">¿Cuánta energía usa tu casa?</h2>
         <p class="cot-ayuda">Enciende o apaga aparatos aquí o tocándolos en la casa. Ajusta potencia y horas con lo que diga su etiqueta.</p>
-        <div class="cot-kpis">
-          <div><span>Energía por día</span><b id="o-kdia">—</b></div>
-          <div><span>Energía por mes</span><b id="o-kmes">—</b></div>
-          <div><span>Demanda si todo se enciende</span><b id="o-dem">—</b></div>
+        <div class="cot-hero">
+          <div class="ch-prin"><span>Consumo de tu casa</span><b id="o-kdia">—</b><small>por día</small></div>
+          <div class="ch-sec">
+            <div><span>Por mes</span><b id="o-kmes">—</b></div>
+            <div><span>Demanda máxima</span><b id="o-dem">—</b></div>
+          </div>
         </div>
         <div id="lista-aparatos" class="cot-aparatos"></div>
         <details class="cot-formula"><summary>Fórmulas y fuente</summary>
@@ -243,6 +245,6 @@
 <script src="js/cot-datos.js?v=20261124"></script>
 <script src="js/cot-calculo.js?v=20261124"></script>
 <script src="js/cot-3d.js?v=20261124c"></script>
-<script src="js/cot-app.js?v=20261124d"></script>
+<script src="js/cot-app.js?v=20261124e"></script>
 </body>
 </html>

@@ -51,21 +51,47 @@
 
   /* ---------- Lista de aparatos ---------- */
   const lista = $('lista-aparatos');
+  const ICO = {
+    tv: '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/>',
+    focos: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.9V16h5v-.2c0-.8.4-1.5 1-1.9A6 6 0 0 0 12 3Z"/>',
+    vtecho: '<circle cx="12" cy="12" r="1.6"/><path d="M12 10.4C11 6 13 3 16 4c-1 3-2 5-4 6.4ZM13.6 12c4.4-1 7.4 1 6.4 4-3-1-5-2-6.4-4ZM10.6 12.8C8 16.5 5 17.5 4 15c2.5-1.5 4.5-2.5 6.6-2.2Z"/>',
+    refri: '<rect x="6" y="3" width="12" height="18" rx="2"/><path d="M6 10h12M9 6v2M9 13v3"/>',
+    micro: '<rect x="3" y="6" width="18" height="12" rx="2"/><rect x="6" y="9" width="9" height="6" rx="1"/><path d="M18 9v.01M18 12v.01"/>',
+    licua: '<path d="M8 3h8l-1 11H9Z"/><path d="M7 21h10l-1-5H8Z"/>',
+    cafe: '<path d="M5 9h11v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4Z"/><path d="M16 11h2a2 2 0 0 1 0 4h-2M8 3v3M12 3v3"/>',
+    mini: '<rect x="3" y="5" width="18" height="8" rx="2"/><path d="M7 17c0 1.5 1 2 1 3M12 17c0 1.5 1 2 1 3M17 17c0 1.5 1 2 1 3M7 10h10"/>',
+    compu: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+    vpie: '<circle cx="12" cy="9" r="6"/><path d="M12 15v6M8 21h8"/><circle cx="12" cy="9" r="1"/>',
+    lavadora: '<rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="13" r="4"/><path d="M8 6h.01M11 6h2"/>',
+    plancha: '<path d="M3 17h18l-2-6a4 4 0 0 0-4-3H8"/><path d="M8 8V5h6"/>',
+    bomba: '<path d="M12 3s5 6 5 10a5 5 0 0 1-10 0c0-4 5-10 5-10Z"/>'
+  };
+  const ICO_CUARTO = {
+    sala: '<path d="M4 11V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3"/><path d="M3 11a2 2 0 0 1 2 2v2h14v-2a2 2 0 0 1 4 0v5H1v-5a2 2 0 0 1 2-2ZM5 18v2M19 18v2"/>',
+    cocina: '<path d="M6 3v8a2 2 0 0 0 4 0V3M8 3v18M17 3c-2 0-3 3-3 6s1 4 3 4v8"/>',
+    recamara: '<path d="M3 18V7M21 18v-5a3 3 0 0 0-3-3h-8v8M3 14h18M3 18h18"/><circle cx="7" cy="11" r="2"/>',
+    lavado: '<rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="13" r="4"/>'
+  };
+  const svg = (p) => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
   lista.innerHTML = D.cuartos.map((c) => `
-    <div class="ca-cuarto"><h3>${c.nombre}</h3>
+    <div class="ca-cuarto" data-cuarto="${c.id}">
+      <div class="ca-cab"><span class="ca-cab-ico">${svg(ICO_CUARTO[c.id] || '')}</span><h3>${c.nombre}</h3><output class="ca-sub">—</output></div>
       ${S.aparatos.map((a, i) => a.cuarto !== c.id ? '' : `
-        <div class="ca-fila" data-i="${i}" data-id="${a.id}">
-          <label class="ca-on"><input type="checkbox" ${a.on ? 'checked' : ''} aria-label="${a.nombre}"><span></span></label>
-          <span class="ca-nom">${a.nombre}</span>
-          <label class="ca-num"><input type="number" min="1" max="20000" step="1" value="${a.W}" data-k="W" aria-label="Potencia de ${a.nombre} en watts"><span>W</span></label>
-          <label class="ca-num"><input type="number" min="0" max="24" step="0.25" value="${+a.h.toFixed(2)}" data-k="h" aria-label="Horas al día de ${a.nombre}"><span>h/día</span></label>
-          <output class="ca-e">—</output>
+        <div class="ca-fila${a.on ? '' : ' off'}" data-i="${i}" data-id="${a.id}">
+          <span class="ca-ico">${svg(ICO[a.id] || ICO.focos)}</span>
+          <div class="ca-info"><span class="ca-nom">${a.nombre}</span><output class="ca-e">—</output></div>
+          <label class="ca-on"><input type="checkbox" ${a.on ? 'checked' : ''} aria-label="Encender ${a.nombre}"><span></span></label>
+          <div class="ca-ajustes">
+            <label class="ca-num"><input type="number" min="1" max="20000" step="1" value="${a.W}" data-k="W" aria-label="Potencia de ${a.nombre} en watts"><span>W</span></label>
+            <span class="ca-x" aria-hidden="true">×</span>
+            <label class="ca-num"><input type="number" min="0" max="24" step="0.25" value="${+a.h.toFixed(2)}" data-k="h" aria-label="Horas al día de ${a.nombre}"><span>h/día</span></label>
+          </div>
         </div>`).join('')}
     </div>`).join('');
   lista.addEventListener('change', (e) => {
     const fila = e.target.closest('.ca-fila'); if (!fila) return;
     const a = S.aparatos[+fila.dataset.i];
-    if (e.target.type === 'checkbox') { a.on = e.target.checked; if (hay3D) casa.setAparato(a.id, a.on); }
+    if (e.target.type === 'checkbox') { a.on = e.target.checked; fila.classList.toggle('off', !a.on); if (hay3D) casa.setAparato(a.id, a.on); }
     else {
       const v = parseFloat(e.target.value), k = e.target.dataset.k;
       const ok = fin(v) && v >= (k === 'W' ? 1 : 0) && v <= (k === 'W' ? 20000 : 24);
@@ -84,17 +110,24 @@
       const i = S.aparatos.findIndex((a) => a.id === id); if (i < 0) return;
       const a = S.aparatos[i]; a.on = !a.on; casa.setAparato(id, a.on);
       const fila = lista.querySelector(`.ca-fila[data-id="${id}"]`);
-      if (fila) { fila.querySelector('input[type=checkbox]').checked = a.on; fila.classList.remove('destello'); void fila.offsetWidth; fila.classList.add('destello'); if (S.paso === 'consumo') fila.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+      if (fila) { fila.querySelector('input[type=checkbox]').checked = a.on; fila.classList.toggle('off', !a.on); fila.classList.remove('destello'); void fila.offsetWidth; fila.classList.add('destello'); if (S.paso === 'consumo') fila.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
       $('cot-pista').classList.add('oculta');
       calcula();
     });
   }
 
   /* ---------- Pasos ---------- */
+  document.querySelectorAll('.cot-sec').forEach((sec, i, todas) => {
+    const h = sec.querySelector('h2'); if (!h) return;
+    const e = document.createElement('span'); e.className = 'cot-eyebrow'; e.textContent = `Paso ${i + 1} de ${todas.length}`;
+    h.before(e);
+  });
   const VISTA_PASO = { consumo: 'interior', sol: 'sol', paneles: 'techo', inversor: 'cochera', baterias: 'cochera', auto: 'auto', precio: 'general' };
   function irA(paso, sinVista) {
     S.paso = paso;
-    document.querySelectorAll('.cot-paso').forEach((b) => { const on = b.dataset.paso === paso; b.classList.toggle('activo', on); b.setAttribute('aria-current', on ? 'step' : 'false'); });
+    const orden = [...document.querySelectorAll('.cot-paso')].map((b) => b.dataset.paso), iAct = orden.indexOf(paso);
+    document.querySelectorAll('.cot-paso').forEach((b, k) => { const on = b.dataset.paso === paso; b.classList.toggle('activo', on); b.classList.toggle('antes', k < iAct); b.setAttribute('aria-current', on ? 'step' : 'false'); });
+    document.querySelector('.cot-pasos').style.setProperty('--avance', String(iAct / (orden.length - 1)));
     document.querySelectorAll('.cot-sec').forEach((s) => s.classList.toggle('activa', s.dataset.sec === paso));
     const btn = document.querySelector(`.cot-paso[data-paso="${paso}"]`);
     if (btn && btn.scrollIntoView && innerWidth <= 900) btn.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
@@ -210,7 +243,11 @@
     ultimo = { sug: pn.sugeridos, rt, pr };
 
     /* 1. consumo */
-    S.aparatos.forEach((a, i) => { const o = lista.querySelector(`.ca-fila[data-i="${i}"] .ca-e`); if (o) { o.textContent = a.on ? `${f2.format((a.n * a.W * a.h) / 1000)} kWh` : 'apagado'; o.classList.toggle('off', !a.on); } });
+    S.aparatos.forEach((a, i) => { const o = lista.querySelector(`.ca-fila[data-i="${i}"] .ca-e`); if (o) o.textContent = a.on ? `${f2.format((a.n * a.W * a.h) / 1000)} kWh/día` : 'Apagado'; });
+    D.cuartos.forEach((cu) => {
+      const t = S.aparatos.filter((a) => a.on && a.cuarto === cu.id).reduce((s, a) => s + (a.n * a.W * a.h) / 1000, 0);
+      const o = lista.querySelector(`.ca-cuarto[data-cuarto="${cu.id}"] .ca-sub`); if (o) o.textContent = `${f1.format(t)} kWh/día`;
+    });
     pon('o-kdia', kwh(c.kWh_dia)); pon('o-kmes', `${f0.format(c.kWh_mes)} kWh`); pon('o-dem', `${f2.format(c.demanda_kW)} kW`);
     /* 2. sol */
     const g = S.gamma;

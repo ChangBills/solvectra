@@ -250,3 +250,108 @@ body.cot { overflow: hidden; background: var(--c-fondo-alt); }
   .cot input[type=range] { height: 26px; }
   .et3d { font-size: .66rem; padding: 2px 8px; }
 }
+
+/* =========================================================
+   Rediseño del panel (v2): más claro y más limpio
+   ========================================================= */
+/* los pasos son <section>: no deben heredar el relleno ni el fondo de las secciones de la landing */
+.cot .cot-sec { padding: 0; background: none !important; }
+.cot-eyebrow { display: inline-block; margin-bottom: 6px; font-size: .72rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--c-acento); }
+.cot-sec h2 { font-size: 1.45rem; letter-spacing: -.01em; }
+.cot-contenido { scrollbar-width: thin; scrollbar-color: var(--c-linea) transparent; padding: 22px 20px 28px; }
+.cot-contenido::-webkit-scrollbar { width: 8px; }
+.cot-contenido::-webkit-scrollbar-thumb { background: var(--c-linea); border-radius: 8px; }
+.cot-contenido::-webkit-scrollbar-track { background: transparent; }
+
+/* --- Columna de pasos con íconos y línea de avance --- */
+.cp-ico { position: relative; flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; background: var(--c-sup); border: 1.5px solid var(--c-linea); color: var(--c-suave); transition: background .3s ease, color .3s ease, border-color .3s ease, transform .3s cubic-bezier(.34,1.56,.64,1), box-shadow .3s ease; }
+.cp-ico svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.cp-ico i { position: absolute; top: -6px; right: -7px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; display: grid; place-items: center; background: var(--c-linea); color: var(--c-suave); font: 700 .62rem/1 var(--fuente-titulos); font-style: normal; border: 2px solid var(--c-fondo-alt); }
+.cot-paso:hover .cp-ico { transform: translateY(-2px); border-color: var(--azul-cielo); color: var(--c-acento); }
+.cot-paso.antes .cp-ico { background: var(--c-chip); border-color: var(--azul-cielo); color: var(--azul-brillante); }
+.cot-paso.antes .cp-ico i { background: var(--azul-brillante); color: var(--blanco); font-size: 0; }
+.cot-paso.antes .cp-ico i::after { content: "✓"; font-size: .6rem; }
+.cot-paso.activo .cp-ico { background: var(--degradado); border-color: transparent; color: var(--blanco); transform: scale(1.06); box-shadow: 0 10px 22px -8px rgba(47,128,237,.7); }
+.cot-paso.activo .cp-ico i { background: var(--amarillo); color: var(--azul-marino); }
+.cot-paso.activo .cp-t { color: var(--c-titulo); font-weight: 700; }
+
+@media (min-width: 901px) {
+  .cot-panel { grid-template-columns: 96px 1fr; }
+  .cot-pasos { position: relative; gap: 2px; padding: 14px 8px; }
+  .cot-pasos::before, .cot-pasos::after { content: ""; position: absolute; left: 50%; top: 43px; width: 2px; margin-left: -1px; border-radius: 2px; }
+  .cot-pasos::before { height: calc(6 * 86px); background: var(--c-linea); }
+  .cot-pasos::after { height: calc(6 * 86px * var(--avance, 0)); background: linear-gradient(180deg, var(--azul-brillante), var(--amarillo)); transition: height .5s cubic-bezier(.16,.84,.24,1); }
+  .cot-paso { position: relative; z-index: 1; height: 84px; min-height: 0; padding: 8px 2px 4px; gap: 6px; border: 0; border-radius: 14px; background: none; justify-items: center; align-content: start; }
+  .cot-paso:hover, .cot-paso.activo { background: none; box-shadow: none; }
+  .cot-paso .cp-t { font-size: .7rem; font-weight: 500; color: var(--c-suave); line-height: 1.15; }
+  .cot-paso .cp-ico i { border-color: var(--c-fondo-alt); }
+  [data-tema="oscuro"] .cot-paso .cp-ico i { border-color: #0E1628; }
+}
+
+/* --- Tarjeta de consumo --- */
+.cot-hero { display: grid; grid-template-columns: 1.15fr 1fr; gap: 10px; margin: 16px 0 20px; }
+.ch-prin { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: center; padding: 16px 18px; border-radius: 18px; background: var(--degradado); color: var(--azul-hielo); }
+.ch-prin::after { content: ""; position: absolute; right: -36px; top: -36px; width: 120px; height: 120px; border-radius: 50%; background: radial-gradient(circle, rgba(255,194,46,.45), transparent 65%); }
+.ch-prin span { font-size: .74rem; text-transform: uppercase; letter-spacing: .08em; color: #B9D3F5; position: relative; }
+.ch-prin b { font: 700 1.85rem/1.1 var(--fuente-titulos); white-space: nowrap; color: var(--amarillo); font-variant-numeric: tabular-nums; position: relative; margin-top: 4px; }
+.ch-prin small { font-size: .8rem; position: relative; }
+.ch-sec { display: grid; gap: 10px; }
+.ch-sec div { display: flex; flex-direction: column; justify-content: center; padding: 10px 14px; border-radius: 14px; background: var(--c-sup-2); border: 1px solid var(--c-linea); }
+.ch-sec span { font-size: .74rem; color: var(--c-suave); }
+.ch-sec b { font: 700 1.12rem var(--fuente-titulos); color: var(--c-titulo); font-variant-numeric: tabular-nums; }
+[data-tema="oscuro"] .ch-prin { background: linear-gradient(135deg, #0E2350, #1d5fcf); }
+
+/* --- Lista de aparatos (v2) --- */
+.cot-aparatos { gap: 20px; }
+.ca-cab { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; }
+.ca-cab-ico { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 10px; background: var(--c-chip); color: var(--c-acento); }
+.ca-cab-ico svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.ca-cuarto .ca-cab h3 { margin: 0; font: 700 1rem var(--fuente-titulos); letter-spacing: 0; text-transform: none; color: var(--c-titulo); }
+.ca-sub { margin-left: auto; padding: 3px 10px; border-radius: 999px; background: var(--c-chip); color: var(--c-acento); font: 600 .76rem var(--fuente); font-variant-numeric: tabular-nums; }
+.ca-fila { grid-template-columns: 42px minmax(0, 1fr) auto; grid-template-rows: auto auto; grid-template-areas: "ico info on" ". aj aj"; column-gap: 12px; row-gap: 10px; padding: 12px 12px 12px 12px; margin-bottom: 8px; border-radius: 16px; transition: border-color .25s ease, background-color .25s ease, opacity .25s ease; }
+.ca-fila:not(.off) { border-color: rgba(245,163,0,.4); box-shadow: inset 3px 0 0 var(--amarillo); }
+.ca-ico { grid-area: ico; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; background: var(--crema); color: #B87A00; transition: background-color .25s, color .25s; }
+.ca-ico svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ca-info { grid-area: info; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.ca-fila .ca-nom { font-size: .93rem; line-height: 1.25; }
+.ca-fila .ca-e { grid-column: auto; font-size: .78rem; font-weight: 600; color: var(--c-acento); }
+.ca-fila .ca-on { grid-area: on; grid-row: auto; }
+.ca-ajustes { grid-area: aj; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ca-fila .ca-num { grid-row: auto; display: inline-flex; align-items: stretch; height: 36px; border: 1px solid var(--c-linea); border-radius: 10px; background: var(--c-sup); overflow: hidden; gap: 0; }
+.ca-fila .ca-num input { width: 66px; min-height: 0; height: 100%; border: 0; border-radius: 0; background: transparent; padding: 0 8px; text-align: right; font: 600 .9rem var(--fuente); color: var(--c-titulo); }
+.ca-fila .ca-num input:focus { outline: none; background: var(--c-chip); }
+.ca-fila .ca-num:focus-within { border-color: var(--azul-brillante); box-shadow: 0 0 0 3px rgba(47,128,237,.15); }
+.ca-fila .ca-num span { display: flex; align-items: center; padding: 0 9px; background: var(--c-chip); border-left: 1px solid var(--c-linea); font-size: .74rem; color: var(--c-suave); }
+.ca-x { color: var(--c-suave); font-size: .85rem; }
+.ca-fila.off { box-shadow: none; }
+.ca-fila.off .ca-ico { background: var(--c-chip); color: var(--c-suave); }
+.ca-fila.off .ca-nom, .ca-fila.off .ca-e { color: var(--c-suave); }
+.ca-fila.off .ca-ajustes { opacity: .45; }
+[data-tema="oscuro"] .ca-ico { background: rgba(255,194,46,.12); color: var(--amarillo); }
+[data-tema="oscuro"] .ca-fila.off .ca-ico { background: var(--c-chip); color: var(--c-suave); }
+
+/* --- KPIs, tabla y tarjetas de los demás pasos --- */
+.cot-kpis > div { padding: 12px 14px; border-radius: 14px; }
+.cot-kpis b { font-size: 1.2rem; }
+.cot-tabla { border: 1px solid var(--c-linea); border-radius: 16px; border-collapse: separate; border-spacing: 0; overflow: hidden; background: var(--c-sup-2); }
+.cot-tabla th, .cot-tabla td { padding-left: 12px; padding-right: 12px; }
+.cot-tabla tbody tr:last-child td { border-bottom: 1px solid var(--c-linea); }
+.cot-tabla tfoot td { background: var(--c-chip); padding-top: 12px; padding-bottom: 12px; }
+.cot-tabla tfoot td:last-child { color: var(--c-acento); }
+
+/* --- Celular: los pasos como chips con ícono --- */
+@media (max-width: 900px) {
+  .cot-paso { grid-template-columns: auto auto; gap: 8px; padding: 4px 14px 4px 4px; }
+  .cot-paso .cp-ico { width: 32px; height: 32px; border-radius: 50%; }
+  .cot-paso .cp-ico svg { width: 16px; height: 16px; }
+  .cot-paso .cp-ico i { display: none; }
+  .cot-paso.activo { background: var(--c-chip); border-color: var(--azul-brillante); }
+  .cot-paso.activo .cp-ico { transform: none; }
+  .cot-hero { grid-template-columns: 1fr; }
+  .ch-sec { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 420px) {
+  .ca-fila { grid-template-columns: 38px minmax(0, 1fr) auto; column-gap: 10px; padding: 10px; }
+  .ca-ico { width: 38px; height: 38px; }
+  .ca-fila .ca-num input { width: 56px; }
+}
