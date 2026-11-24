@@ -1,0 +1,310 @@
+/* Solvectra · Cotizador 3D: estado, controles y resultados.
+   Todo se calcula en el navegador (js/cot-calculo.js). El estado se recuerda en este navegador
+   (localStorage) para que no pierdas tus ajustes al recargar; «Reiniciar» lo borra. */
+(function () {
+  'use strict';
+  const D = window.SV_DATOS, K = window.SVCalc, CAT = D.catalogo, SUP = D.supuestos;
+  const $ = (id) => document.getElementById(id);
+  const nf = (d) => new Intl.NumberFormat('es-MX', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const f0 = nf(0), f1 = nf(1), f2 = nf(2);
+  const mxn = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: 0 });
+  const mxn2 = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const fin = (v) => Number.isFinite(v);
+  const CLAVE = 'solvectra-cot-v1';
+
+  /* ---------- Estado ---------- */
+  function inicial() {
+    return {
+      aparatos: D.aparatos.map((a) => Object.assign({}, a)),
+      hsp: SUP.hsp.v, pr: SUP.pr.v, lat: SUP.latitud.v, gamma: 0, beta: 20, dia: 79, hora: 11,
+      N: null, Ns: null, inv: 1, bat: 1, dod: SUP.dod.v, auto: false, cargas: 2, tarifa: SUP.tarifa.v,
+      paso: 'consumo', interior: false
+    };
+  }
+  let S;
+  try { S = Object.assign(inicial(), JSON.parse(localStorage.getItem(CLAVE) || 'null') || {}); } catch (e) { S = inicial(); }
+  if (!Array.isArray(S.aparatos) || S.aparatos.length !== D.aparatos.length) S.aparatos = inicial().aparatos;
+  const guarda = () => { try { localStorage.setItem(CLAVE, JSON.stringify(S)); } catch (e) { /* sin almacenamiento: no pasa nada */ } };
+
+  /* ---------- Escena ---------- */
+  const casa = window.Casa3D;
+  let hay3D = true;
+  try { casa.init($('escena')); } catch (e) { hay3D = false; $('cot-cargando').innerHTML = 'Tu navegador no pudo mostrar la casa en 3D. Los cálculos siguen funcionando.'; }
+  const cap = hay3D ? casa.capacidad() : { total: 21, sur: 15, cochera: 6 };
+  if (hay3D) setTimeout(() => $('cot-cargando').classList.add('listo'), 350);
+
+  /* ---------- Tarjetas de equipo (catálogo) ---------- */
+  function tarjetaEquipo(el, eq, filas) {
+    const pend = '<span class="sello confirmar">Por confirmar</span>';
+    el.innerHTML = `
+      <div class="ce-cab"><div><span class="ce-marca">${eq.marca}</span><b>${eq.modelo}</b></div><span class="sello excel-sello">Excel del proyecto</span></div>
+      <dl>${filas.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}
+        <div><dt>Precio</dt><dd>${mxn2.format(eq.precio)}${eq.precio_nota ? `<small>${eq.precio_nota}</small>` : ''}</dd></div>
+        <div><dt>Proveedor · enlace · fecha</dt><dd>${pend}</dd></div>
+      </dl>
+      ${eq.no_disponible && eq.no_disponible.length ? `<p class="ce-nd"><span class="sello nd">Dato no disponible</span> ${eq.no_disponible.join(' · ')}</p>` : ''}`;
+  }
+  tarjetaEquipo($('eq-panel'), CAT.panel, [['Potencia', `${CAT.panel.potencia_W} W`], ['Voltaje nominal', `${CAT.panel.tension_V} V`]]);
+  tarjetaEquipo($('eq-inversor'), CAT.inversor, [['Potencia', `${CAT.inversor.potencia_kW} kW`], ['Voltaje nominal', `${CAT.inversor.tension_V} V`]]);
+  tarjetaEquipo($('eq-bateria'), CAT.bateria, [['Energía', `${CAT.bateria.energia_kWh} kWh`], ['Voltaje nominal', `${CAT.bateria.tension_V} V`]]);
+  tarjetaEquipo($('eq-auto'), CAT.cargador, [['Potencia', `${CAT.cargador.potencia_kW} kW`], ['Voltaje', `${CAT.cargador.tension_V} V`], ['Auto de referencia', `${CAT.auto.marca} ${CAT.auto.modelo} · ${CAT.auto.bateria_kWh} kWh`]]);
+
+  /* ---------- Lista de aparatos ---------- */
+  const lista = $('lista-aparatos');
+  lista.innerHTML = D.cuartos.map((c) => `
+    <div class="ca-cuarto"><h3>${c.nombre}</h3>
+      ${S.aparatos.map((a, i) => a.cuarto !== c.id ? '' : `
+        <div class="ca-fila" data-i="${i}" data-id="${a.id}">
+          <label class="ca-on"><input type="checkbox" ${a.on ? 'checked' : ''} aria-label="${a.nombre}"><span></span></label>
+          <span class="ca-nom">${a.nombre}</span>
+          <label class="ca-num"><input type="number" min="1" max="20000" step="1" value="${a.W}" data-k="W" aria-label="Potencia de ${a.nombre} en watts"><span>W</span></label>
+          <label class="ca-num"><input type="number" min="0" max="24" step="0.25" value="${+a.h.toFixed(2)}" data-k="h" aria-label="Horas al día de ${a.nombre}"><span>h/día</span></label>
+          <output class="ca-e">—</output>
+        </div>`).join('')}
+    </div>`).join('');
+  lista.addEventListener('change', (e) => {
+    const fila = e.target.closest('.ca-fila'); if (!fila) return;
+    const a = S.aparatos[+fila.dataset.i];
+    if (e.target.type === 'checkbox') { a.on = e.target.checked; if (hay3D) casa.setAparato(a.id, a.on); }
+    else {
+      const v = parseFloat(e.target.value), k = e.target.dataset.k;
+      const ok = fin(v) && v >= (k === 'W' ? 1 : 0) && v <= (k === 'W' ? 20000 : 24);
+      e.target.toggleAttribute('aria-invalid', !ok);
+      if (ok) a[k] = v; else e.target.value = k === 'W' ? a.W : +a.h.toFixed(2);
+      e.target.removeAttribute('aria-invalid');
+    }
+    calcula();
+  });
+  if (hay3D) {
+    S.aparatos.forEach((a) => casa.setAparato(a.id, a.on));
+    casa.onAparato((id) => {
+      if (id === 'inversor') return irA('inversor');
+      if (id === 'baterias') return irA('baterias');
+      if (id === 'auto') return irA('auto');
+      const i = S.aparatos.findIndex((a) => a.id === id); if (i < 0) return;
+      const a = S.aparatos[i]; a.on = !a.on; casa.setAparato(id, a.on);
+      const fila = lista.querySelector(`.ca-fila[data-id="${id}"]`);
+      if (fila) { fila.querySelector('input[type=checkbox]').checked = a.on; fila.classList.remove('destello'); void fila.offsetWidth; fila.classList.add('destello'); if (S.paso === 'consumo') fila.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+      $('cot-pista').classList.add('oculta');
+      calcula();
+    });
+  }
+
+  /* ---------- Pasos ---------- */
+  const VISTA_PASO = { consumo: 'interior', sol: 'sol', paneles: 'techo', inversor: 'cochera', baterias: 'cochera', auto: 'auto', precio: 'general' };
+  function irA(paso, sinVista) {
+    S.paso = paso;
+    document.querySelectorAll('.cot-paso').forEach((b) => { const on = b.dataset.paso === paso; b.classList.toggle('activo', on); b.setAttribute('aria-current', on ? 'step' : 'false'); });
+    document.querySelectorAll('.cot-sec').forEach((s) => s.classList.toggle('activa', s.dataset.sec === paso));
+    const btn = document.querySelector(`.cot-paso[data-paso="${paso}"]`);
+    if (btn && btn.scrollIntoView && innerWidth <= 900) btn.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+    if (hay3D && !sinVista) {
+      setInterior(paso === 'consumo');
+      casa.vista(VISTA_PASO[paso]);
+    }
+    $('cot-pista').classList.toggle('fuera-paso', paso !== 'consumo');
+    if (paso === 'precio') grafica();
+    guarda();
+  }
+  document.querySelector('.cot-pasos').addEventListener('click', (e) => { const b = e.target.closest('.cot-paso'); if (b) irA(b.dataset.paso); });
+
+  function setInterior(on) {
+    S.interior = on;
+    $('b-interior').setAttribute('aria-pressed', String(on));
+    $('b-interior').querySelector('span').textContent = on ? 'Ver techo' : 'Ver interior';
+    if (hay3D) casa.setInterior(on);
+  }
+  $('b-interior').addEventListener('click', () => { setInterior(!S.interior); if (hay3D) casa.vista(S.interior ? 'interior' : 'techo'); });
+  $('b-general').addEventListener('click', () => { setInterior(false); if (hay3D) casa.vista('general'); });
+
+  /* ---------- Controles ---------- */
+  const enlaza = (id, k, fn) => { const el = $(id); el.value = S[k]; el.addEventListener('input', () => { const v = parseFloat(el.value); if (fin(v)) { S[k] = v; if (fn) fn(v); calcula(); } }); };
+  enlaza('i-hsp', 'hsp'); enlaza('i-pr', 'pr'); enlaza('i-dod', 'dod'); enlaza('i-tarifa', 'tarifa');
+  enlaza('i-lat', 'lat', (v) => hay3D && casa.setSol({ lat: v }));
+  enlaza('i-gamma', 'gamma', (v) => hay3D && casa.setOrientacion(v));
+  enlaza('i-beta', 'beta', (v) => hay3D && casa.setInclinacion(v));
+  enlaza('i-n', 'N', (v) => { S.Ns = null; if (hay3D) casa.setPaneles(v); });
+  enlaza('i-cargas', 'cargas');
+  enlaza('i-hora', 'hora', (v) => hay3D && casa.setSol({ hora: v }));
+  $('i-auto').checked = S.auto;
+  $('i-auto').addEventListener('change', (e) => { S.auto = e.target.checked; if (hay3D) casa.setAuto(S.auto); calcula(); });
+  document.querySelectorAll('#chips-dia button').forEach((b) => b.addEventListener('click', () => { S.dia = +b.dataset.dia; if (hay3D) casa.setSol({ dia: S.dia }); calcula(); }));
+  document.querySelectorAll('.cot-paso-num button').forEach((b) => b.addEventListener('click', () => {
+    const c = b.dataset.c, d = +b.dataset.d;
+    if (c === 'ns') S.Ns = Math.max(1, Math.min(Math.max(1, S.N), (S.Ns || 1) + d));
+    if (c === 'inv') { S.inv = Math.max(1, Math.min(3, S.inv + d)); if (hay3D) casa.setInversores(S.inv); }
+    if (c === 'bat') { S.bat = Math.max(0, Math.min(3, S.bat + d)); if (hay3D) casa.setBaterias(S.bat); }
+    calcula();
+  }));
+  $('b-sug').addEventListener('click', () => { S.N = Math.min(cap.total, Math.max(1, ultimo.sug)); $('i-n').value = S.N; if (hay3D) casa.setPaneles(S.N); S.Ns = null; calcula(); });
+  $('cot-reinicia').addEventListener('click', () => { try { localStorage.removeItem(CLAVE); } catch (e) { /* nada */ } location.reload(); });
+
+  /* reproducir el día */
+  let jugando = false, ultimoT = 0;
+  $('b-play').addEventListener('click', () => {
+    jugando = !jugando; $('b-play').setAttribute('aria-pressed', String(jugando)); $('b-play').setAttribute('aria-label', jugando ? 'Pausar' : 'Reproducir el día');
+    if (jugando) { if (S.hora >= 19.4) S.hora = 5; ultimoT = performance.now(); requestAnimationFrame(avanza); }
+  });
+  function avanza(t) {
+    if (!jugando) return;
+    const dt = Math.min(0.05, (t - ultimoT) / 1000); ultimoT = t;
+    S.hora += dt * 1.4; if (S.hora > 19.5) S.hora = 5;
+    $('i-hora').value = S.hora; if (hay3D) casa.setSol({ hora: S.hora });
+    horaYProduccion();
+    requestAnimationFrame(avanza);
+  }
+
+  /* tema */
+  $('cot-tema').addEventListener('click', () => {
+    const t = document.documentElement.dataset.tema === 'oscuro' ? 'claro' : 'oscuro';
+    document.documentElement.dataset.tema = t;
+    try { localStorage.setItem('solvectra-tema', t); } catch (e) { /* nada */ }
+    logoTema(); grafica();
+  });
+  const logoTema = () => { $('cot-logo-img').src = document.documentElement.dataset.tema === 'oscuro' ? 'assets/solvectra-horizontal-oscuro.svg' : 'assets/solvectra-horizontal.svg'; };
+  logoTema();
+
+  /* ---------- Cálculo y pintado ---------- */
+  let ultimo = {};
+  const pon = (id, t) => { const el = $(id); if (el) el.textContent = t; };
+  const kwh = (v, d = 1) => (fin(v) ? `${f1.format(v)} kWh` : '—');
+
+  function horaYProduccion() {
+    const h = Math.floor(S.hora), m = Math.round((S.hora - h) * 60) % 60;
+    pon('o-hora', `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`);
+    if (!hay3D) return;
+    const es = casa.estadoSol();
+    /* producción idealizada: 1000 W/m² en incidencia normal con cielo despejado (supuesto) */
+    const kW = ((S.N || 0) * CAT.panel.potencia_W * S.pr * es.cos) / 1000;
+    const kWinv = Math.min(kW, CAT.inversor.potencia_kW * S.inv);
+    casa.setFlujo(kWinv);
+    pon('h-prod', `${f1.format(kWinv)} kW`);
+    pon('h-sol', es.alt > 0 ? `Sol a ${f0.format(es.alt * 180 / Math.PI)}° de altura` : 'Noche: sin producción');
+  }
+
+  function calcula() {
+    const c = K.consumo(S.aparatos);
+    const ev = K.auto(CAT.auto.bateria_kWh, CAT.cargador.potencia_kW, S.auto ? S.cargas : 0, S.tarifa);
+    const eDia = c.kWh_dia + (S.auto ? ev.kWh_dia : 0);
+    const F = K.factorGeometrico(S.lat, S.beta, S.gamma), hspEf = S.hsp * F;
+    const pn = K.paneles(eDia, hspEf, S.pr, CAT.panel.potencia_W);
+    if (S.N === null) { S.N = Math.min(cap.total, Math.max(1, pn.sugeridos)); if (hay3D) casa.setPaneles(S.N); }
+    S.N = Math.min(cap.total, Math.max(1, S.N));
+    const ar0 = K.arreglo(S.N, 1, CAT.panel.tension_V, CAT.inversor.tension_V);
+    /* paneles por cadena iniciales: el divisor de N más grande que no pase de lo que se acerca a la tensión del inversor,
+       para que todas las cadenas queden iguales */
+    if (!S.Ns) { let d = 1; for (let k = 1; k <= Math.min(S.N, ar0.ns_cerca); k++) if (S.N % k === 0) d = k; S.Ns = d; }
+    S.Ns = Math.min(S.Ns, S.N);
+    const ar = K.arreglo(S.N, S.Ns, CAT.panel.tension_V, CAT.inversor.tension_V);
+    const gen = K.generacion(S.N, CAT.panel.potencia_W, hspEf, S.pr);
+    const inv = K.inversor(S.N, CAT.panel.potencia_W, CAT.inversor.potencia_kW, S.inv, c.demanda_kW + (S.auto ? CAT.cargador.potencia_kW : 0));
+    const bt = K.baterias(S.bat, CAT.bateria.energia_kWh, S.dod, eDia);
+    const lineas = [
+      { concepto: `Panel ${CAT.panel.marca} ${CAT.panel.potencia_W} W`, precio: CAT.panel.precio, q: S.N },
+      { concepto: `Inversor ${CAT.inversor.marca} ${CAT.inversor.modelo}`, precio: CAT.inversor.precio, q: S.inv },
+      { concepto: `Batería ${CAT.bateria.modelo} ${CAT.bateria.energia_kWh} kWh`, precio: CAT.bateria.precio, q: S.bat }
+    ];
+    if (S.auto) lineas.push({ concepto: `Cargador ${CAT.cargador.marca} ${CAT.cargador.potencia_kW} kW`, precio: CAT.cargador.precio, q: 1 });
+    const pr = K.presupuesto(lineas, SUP.instalacion.v, SUP.iva.v);
+    const rt = K.retorno(pr.total, gen, eDia, S.tarifa, SUP.vida.v);
+    ultimo = { sug: pn.sugeridos, rt, pr };
+
+    /* 1. consumo */
+    S.aparatos.forEach((a, i) => { const o = lista.querySelector(`.ca-fila[data-i="${i}"] .ca-e`); if (o) { o.textContent = a.on ? `${f2.format((a.n * a.W * a.h) / 1000)} kWh` : 'apagado'; o.classList.toggle('off', !a.on); } });
+    pon('o-kdia', kwh(c.kWh_dia)); pon('o-kmes', `${f0.format(c.kWh_mes)} kWh`); pon('o-dem', `${f2.format(c.demanda_kW)} kW`);
+    /* 2. sol */
+    const g = S.gamma;
+    pon('o-gamma', g === 0 ? 'Sur' : `${Math.abs(g)}° al ${g < 0 ? 'este' : 'oeste'}`);
+    pon('o-beta', `${S.beta}°`);
+    pon('o-fgeo', `× ${f2.format(F)}`); pon('o-hspef', `${f2.format(hspEf)} h`);
+    document.querySelectorAll('#chips-dia button').forEach((b) => b.classList.toggle('activo', +b.dataset.dia === S.dia));
+    /* 3. paneles */
+    const inp = $('i-n'); inp.max = cap.total; if (+inp.value !== S.N) inp.value = S.N;
+    pon('o-n', `${S.N}${S.N > cap.sur ? ` · ${S.N - cap.sur} en la cochera` : ''}`);
+    pon('o-sug', pn.sugeridos > cap.total ? `Sugerido: ${pn.sugeridos} (caben ${cap.total})` : `Sugerido para tu consumo: ${pn.sugeridos}`);
+    $('b-sug').disabled = S.N === Math.min(cap.total, pn.sugeridos);
+    const cob = eDia > 0 ? (100 * gen) / eDia : 0;
+    pon('o-cob', `${f0.format(Math.min(999, cob))} %`);
+    $('o-cob-barra').style.transform = `scaleX(${Math.min(1, cob / 100).toFixed(3)})`;
+    $('o-cob-barra').classList.toggle('llena', cob >= 100);
+    pon('o-pinst', `${f2.format(inv.pInst_kW)} kW`); pon('o-gen', `${f1.format(gen)} kWh/día`);
+    pon('o-ns', String(ar.Ns));
+    $('o-arreglo').innerHTML = Array.from({ length: ar.Np }, (_, r) => {
+      const enEsta = Math.min(ar.Ns, S.N - r * ar.Ns);
+      return `<div class="ar-cadena"><span class="ar-k">Cadena ${r + 1}</span>${Array.from({ length: ar.Ns }, (_, k) => `<i class="${k < enEsta ? '' : 'falta'}"></i>`).join('')}<span class="ar-v">${f1.format(enEsta * CAT.panel.tension_V)} V</span></div>`;
+    }).join('');
+    const chk = (ok, txt, nivel) => `<li class="${ok ? 'ok' : nivel || 'mal'}">${txt}</li>`;
+    $('chk-arreglo').innerHTML = [
+      chk(ar.completo, ar.completo ? `${ar.Np} cadena${ar.Np > 1 ? 's' : ''} de ${ar.Ns}: todas iguales.` : `Las cadenas quedan desiguales (${S.N} no se divide entre ${ar.Ns}). Ajusta paneles o paneles por cadena.`, 'aviso'),
+      chk(Math.abs(ar.relacion - 1) <= 0.1, `Voltaje de cadena ${f1.format(ar.V_cadena)} V frente a ${CAT.inversor.tension_V} V nominales del inversor (${f0.format(ar.relacion * 100)} %). Con ${ar.ns_cerca} en serie te acercas más.`, 'aviso'),
+      `<li class="nd">Ventana MPPT, Voc e Isc: dato no disponible. Con la ficha técnica se verifica que el arreglo no exceda los límites del inversor.</li>`
+    ].join('');
+    /* 4. inversor */
+    pon('o-inv', String(S.inv)); pon('o-pinv', `${f0.format(inv.pInv_kW)} kW`); pon('o-cdca', f2.format(inv.cdca));
+    const demTot = c.demanda_kW + (S.auto ? CAT.cargador.potencia_kW : 0);
+    $('chk-inv').innerHTML = [
+      chk(inv.cubreDemanda, inv.cubreDemanda ? `Cubre la demanda si todo se enciende a la vez (${f2.format(demTot)} kW).` : `No cubre la demanda simultánea de ${f2.format(demTot)} kW: agrega un inversor o reduce cargas al mismo tiempo.`),
+      chk(inv.cdca <= 1, inv.cdca <= 1 ? `Los paneles (${f2.format(inv.pInst_kW)} kW) no superan la potencia del inversor.` : `Los paneles (${f2.format(inv.pInst_kW)} kW) superan al inversor: en las horas de más sol se recorta la potencia.`, 'aviso'),
+      `<li class="nd">Tensión máxima de entrada y corriente por MPPT: dato no disponible.</li>`
+    ].join('');
+    /* 5. baterías */
+    pon('o-bat', String(S.bat)); pon('o-butil', `${f1.format(bt.util_kWh)} kWh`);
+    pon('o-bhoras', S.bat ? `${f1.format(bt.horas)} h` : 'Sin baterías');
+    /* 6. auto */
+    pon('o-cargas', String(S.cargas)); $('i-cargas').disabled = !S.auto;
+    document.querySelector('[data-sec="auto"]').classList.toggle('sin-auto', !S.auto);
+    pon('o-tcarga', `${f2.format(ev.t_h)} h`); pon('o-kauto', S.auto ? `${f1.format(ev.kWh_dia)} kWh` : '0 kWh'); pon('o-ccarga', mxn2.format(ev.costo_carga));
+    /* 7. presupuesto */
+    $('tabla-precio').innerHTML = `
+      <thead><tr><th>Concepto</th><th>Cant.</th><th>Importe</th></tr></thead>
+      <tbody>${lineas.map((l) => `<tr><td>${l.concepto}<small>${mxn2.format(l.precio)} c/u</small></td><td>${l.q}</td><td>${mxn.format(l.precio * l.q)}</td></tr>`).join('')}
+        <tr class="sub"><td>Equipo</td><td></td><td>${mxn.format(pr.equipo)}</td></tr>
+        <tr><td>Instalación y mano de obra (40 %)</td><td></td><td>${mxn.format(pr.inst)}</td></tr>
+        <tr><td>IVA (16 %)</td><td></td><td>${mxn.format(pr.ivaMonto)}</td></tr></tbody>
+      <tfoot><tr><td>Total</td><td></td><td>${mxn.format(pr.total)}</td></tr></tfoot>`;
+    pon('o-ahorro', rt.ahorro_anual > 0 ? mxn.format(rt.ahorro_anual) : '—');
+    pon('o-retorno', fin(rt.anios) ? `${f1.format(rt.anios)} años` : '—');
+    /* resumen y valores de los pasos */
+    pon('r-consumo', `${f1.format(eDia)} kWh/día`); pon('r-paneles', `${S.N} · ${f2.format(inv.pInst_kW)} kW`);
+    pon('r-total', mxn.format(pr.total)); pon('r-retorno', fin(rt.anios) ? `${f1.format(rt.anios)} años` : '—');
+    pon('pv-consumo', `${f1.format(eDia)} kWh/día`); pon('pv-sol', `${f1.format(hspEf)} h`); pon('pv-paneles', `${S.N} × ${CAT.panel.potencia_W} W`);
+    pon('pv-inversor', `${S.inv} × ${CAT.inversor.potencia_kW} kW`); pon('pv-baterias', S.bat ? `${S.bat} × ${CAT.bateria.energia_kWh} kWh` : 'Sin baterías');
+    pon('pv-auto', S.auto ? `${S.cargas}/semana` : 'No'); pon('pv-precio', mxn.format(pr.total));
+    horaYProduccion();
+    if (S.paso === 'precio') grafica();
+    guarda();
+  }
+
+  /* ---------- Gráfica de retorno ---------- */
+  let chart = null;
+  function grafica() {
+    if (!window.Chart || !ultimo.rt) return;
+    const css = getComputedStyle(document.documentElement);
+    const txt = css.getPropertyValue('--c-suave').trim() || '#5B6B85', lin = css.getPropertyValue('--c-linea').trim() || '#D3E3FA';
+    const datos = ultimo.rt.flujo.map((v) => Math.round(v));
+    const colores = datos.map((v) => (v < 0 ? 'rgba(47,128,237,.75)' : 'rgba(255,194,46,.9)'));
+    if (chart) { chart.data.labels = datos.map((_, i) => i); chart.data.datasets[0].data = datos; chart.data.datasets[0].backgroundColor = colores; chart.options.scales.x.ticks.color = txt; chart.options.scales.y.ticks.color = txt; chart.options.scales.y.grid.color = lin; chart.update('none'); return; }
+    chart = new Chart($('g-retorno'), {
+      type: 'bar',
+      data: { labels: datos.map((_, i) => i), datasets: [{ data: datos, backgroundColor: colores, borderRadius: 3 }] },
+      options: {
+        responsive: true, maintainAspectRatio: false, animation: { duration: 500 },
+        plugins: { legend: { display: false }, tooltip: { callbacks: { title: (it) => `Año ${it[0].label}`, label: (it) => `Acumulado: ${mxn.format(it.raw)}` } } },
+        scales: {
+          x: { title: { display: true, text: 'Año', color: txt }, ticks: { color: txt, maxTicksLimit: 9 }, grid: { display: false } },
+          y: { ticks: { color: txt, callback: (v) => mxn.format(v) }, grid: { color: lin } }
+        }
+      }
+    });
+  }
+
+  /* ---------- Arranque ---------- */
+  if (hay3D) {
+    casa.setOrientacion(S.gamma); casa.setInclinacion(S.beta); casa.setSol({ lat: S.lat, dia: S.dia, hora: S.hora });
+    casa.setInversores(S.inv); casa.setBaterias(S.bat); casa.setAuto(S.auto);
+    if (S.N) casa.setPaneles(S.N);
+  }
+  $('i-hora').value = S.hora;
+  calcula();
+  irA(S.paso || 'consumo');
+})();

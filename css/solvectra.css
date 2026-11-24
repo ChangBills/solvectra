@@ -777,3 +777,5 @@ ul.promesas { list-style: none; margin-block: 0; padding-block: 0; }
 .viz-barra i { display: block; height: 100%; border-radius: inherit; transform-origin: 0 50%; transform: scaleX(0); background: linear-gradient(90deg, #19C3E6, #FFC22E); transition: transform .7s cubic-bezier(.16,.84,.24,1); }
 .viz-barra i.llena { background: linear-gradient(90deg, #FFC22E, #F5A300); box-shadow: 0 0 12px rgba(255,194,46,.6); }
 html.menu-abierto .arriba { opacity: 0; pointer-events: none; }
+.cot-completo .cot-abrir { flex: none; }
+@media (max-width: 600px) { .cot-completo .cot-abrir { width: 100%; } }

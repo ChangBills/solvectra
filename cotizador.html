@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Cotizador 3D · Solvectra</title>
+  <meta name="description" content="Arma tu sistema solar sobre una casa en 3D: consumo por cuarto, sol y orientación, paneles, inversor, baterías, auto eléctrico, presupuesto y retorno.">
+  <meta name="theme-color" content="#0B2A5B">
+  <link rel="icon" href="assets/favicon-solvectra.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon-solvectra.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/solvectra.css?v=20261124">
+  <link rel="stylesheet" href="css/cotizador.css?v=20261124c">
+  <script>(function(){try{var t=localStorage.getItem("solvectra-tema");if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"oscuro":"claro";document.documentElement.dataset.tema=t;}catch(e){}})();</script>
+</head>
+<body class="cot">
+<header class="cot-barra">
+  <a class="cot-logo" href="index.html" aria-label="Volver a Solvectra"><img src="assets/solvectra-horizontal.svg" alt="Solvectra" width="150" height="34" id="cot-logo-img"></a>
+  <span class="cot-titulo">Cotizador 3D</span>
+  <div class="cot-barra-acc">
+    <button type="button" class="cot-icono-btn" id="cot-reinicia" title="Volver a los valores iniciales" aria-label="Reiniciar cotización"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4"/></svg></button>
+    <button type="button" class="cot-icono-btn" id="cot-tema" aria-label="Cambiar entre modo claro y oscuro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></button>
+    <a class="cot-volver" href="index.html">← <span>Volver</span></a>
+  </div>
+</header>
+
+<div class="cot-app">
+  <!-- ================= Panel izquierdo ================= -->
+  <aside class="cot-panel" aria-label="Ajustes de tu sistema">
+    <nav class="cot-pasos" aria-label="Pasos del cotizador">
+      <button type="button" class="cot-paso activo" data-paso="consumo"><span class="cp-n">1</span><span class="cp-t">Consumo</span><span class="cp-v" id="pv-consumo">—</span></button>
+      <button type="button" class="cot-paso" data-paso="sol"><span class="cp-n">2</span><span class="cp-t">Sol y orientación</span><span class="cp-v" id="pv-sol">—</span></button>
+      <button type="button" class="cot-paso" data-paso="paneles"><span class="cp-n">3</span><span class="cp-t">Paneles</span><span class="cp-v" id="pv-paneles">—</span></button>
+      <button type="button" class="cot-paso" data-paso="inversor"><span class="cp-n">4</span><span class="cp-t">Inversor</span><span class="cp-v" id="pv-inversor">—</span></button>
+      <button type="button" class="cot-paso" data-paso="baterias"><span class="cp-n">5</span><span class="cp-t">Baterías</span><span class="cp-v" id="pv-baterias">—</span></button>
+      <button type="button" class="cot-paso" data-paso="auto"><span class="cp-n">6</span><span class="cp-t">Auto eléctrico</span><span class="cp-v" id="pv-auto">—</span></button>
+      <button type="button" class="cot-paso" data-paso="precio"><span class="cp-n">7</span><span class="cp-t">Presupuesto y retorno</span><span class="cp-v" id="pv-precio">—</span></button>
+    </nav>
+
+    <div class="cot-contenido">
+      <!-- 1. Consumo -->
+      <section class="cot-sec activa" data-sec="consumo" aria-labelledby="t-consumo">
+        <h2 id="t-consumo">¿Cuánta energía usa tu casa?</h2>
+        <p class="cot-ayuda">Enciende o apaga aparatos aquí o tocándolos en la casa. Ajusta potencia y horas con lo que diga su etiqueta.</p>
+        <div class="cot-kpis">
+          <div><span>Energía por día</span><b id="o-kdia">—</b></div>
+          <div><span>Energía por mes</span><b id="o-kmes">—</b></div>
+          <div><span>Demanda si todo se enciende</span><b id="o-dem">—</b></div>
+        </div>
+        <div id="lista-aparatos" class="cot-aparatos"></div>
+        <details class="cot-formula"><summary>Fórmulas y fuente</summary>
+          <p><span class="sello calculo">Cálculo</span> Energía de cada aparato: E = n · P · h (Wh/día). Demanda: D = Σ n · P de los encendidos.</p>
+          <p><span class="sello oficial">Dato oficial</span> Potencias y horas iniciales: tabla de consumos de la CFE (reproducida por Conermex), consultada el 24 nov 2026.</p>
+        </details>
+      </section>
+
+      <!-- 2. Sol -->
+      <section class="cot-sec" data-sec="sol" aria-labelledby="t-sol">
+        <h2 id="t-sol">Sol, orientación e inclinación</h2>
+        <p class="cot-ayuda">Gira la casa y cambia la inclinación del techo: verás cómo cambia la energía que reciben los paneles.</p>
+        <div class="cot-campo">
+          <label for="i-hsp">Horas solares pico <span class="und">kWh/m²·día</span> <span class="sello oficial">Dato oficial</span></label>
+          <input type="number" id="i-hsp" step="0.1" min="1" max="9" inputmode="decimal">
+          <small>Promedio nacional (ANES 2022). Si tienes el de tu ciudad (por ejemplo de NASA POWER), escríbelo.</small>
+        </div>
+        <div class="cot-campo">
+          <label for="i-gamma">Orientación del techo <output id="o-gamma" class="cot-val">Sur</output></label>
+          <input type="range" id="i-gamma" min="-90" max="90" step="5">
+          <div class="cot-escala"><span>Este</span><span>Sur</span><span>Oeste</span></div>
+        </div>
+        <div class="cot-campo">
+          <label for="i-beta">Inclinación del techo <output id="o-beta" class="cot-val">20°</output></label>
+          <input type="range" id="i-beta" min="5" max="45" step="1">
+        </div>
+        <div class="cot-campo cot-dos">
+          <div>
+            <label for="i-lat">Latitud <span class="sello confirmar">Por confirmar</span></label>
+            <input type="number" id="i-lat" step="0.1" min="14" max="33" inputmode="decimal">
+          </div>
+          <div>
+            <label>Día para ver el sol</label>
+            <div class="cot-chips" id="chips-dia" role="group" aria-label="Día del año">
+              <button type="button" data-dia="355">Invierno</button><button type="button" data-dia="79">Equinoccio</button><button type="button" data-dia="172">Verano</button>
+            </div>
+          </div>
+        </div>
+        <div class="cot-kpis">
+          <div><span>Factor por orientación</span><b id="o-fgeo">—</b></div>
+          <div><span>Horas solares efectivas</span><b id="o-hspef">—</b></div>
+        </div>
+        <details class="cot-formula"><summary>Fórmulas y supuestos</summary>
+          <p><span class="sello calculo">Cálculo</span> Posición del sol con la declinación de Cooper y el ángulo horario. Factor por orientación F = Σ cos θ del techo ÷ Σ cos θ horizontal, cada 10 min, el día 15 de cada mes.</p>
+          <p><span class="sello confirmar">Por confirmar</span> Solo considera radiación directa con cielo despejado; sirve para comparar orientaciones, no sustituye un estudio solar. HSP efectivas = HSP · F.</p>
+        </details>
+      </section>
+
+      <!-- 3. Paneles -->
+      <section class="cot-sec" data-sec="paneles" aria-labelledby="t-paneles">
+        <h2 id="t-paneles">Paneles en tu techo</h2>
+        <div class="cot-equipo" id="eq-panel"></div>
+        <div class="cot-campo">
+          <label for="i-n">Número de paneles <output id="o-n" class="cot-val">—</output></label>
+          <input type="range" id="i-n" min="1" max="21" step="1">
+          <div class="cot-fila"><span class="cot-nota" id="o-sug">—</span><button type="button" class="cot-mini" id="b-sug">Usar sugerido</button></div>
+        </div>
+        <div class="cot-cob"><div class="cot-cob-k"><span>Tu consumo cubierto</span><b id="o-cob">—</b></div><div class="cot-cobbarra"><i id="o-cob-barra"></i></div></div>
+        <div class="cot-kpis">
+          <div><span>Potencia instalada</span><b id="o-pinst">—</b></div>
+          <div><span>Generación estimada</span><b id="o-gen">—</b></div>
+        </div>
+        <h3 class="cot-sub">Arreglo serie / paralelo</h3>
+        <div class="cot-campo">
+          <label>Paneles por cadena en serie</label>
+          <div class="cot-paso-num"><button type="button" data-d="-1" data-c="ns" aria-label="Menos">−</button><output id="o-ns">—</output><button type="button" data-d="1" data-c="ns" aria-label="Más">+</button></div>
+        </div>
+        <div class="cot-arreglo" id="o-arreglo" aria-hidden="true"></div>
+        <ul class="cot-checks" id="chk-arreglo"></ul>
+        <div class="cot-campo">
+          <label for="i-pr">Rendimiento del sistema, PR <span class="sello confirmar">Por confirmar</span></label>
+          <input type="number" id="i-pr" step="0.01" min="0.5" max="1" inputmode="decimal">
+        </div>
+        <details class="cot-formula"><summary>Fórmulas</summary>
+          <p><span class="sello calculo">Cálculo</span> P<sub>FV</sub> = E<sub>día</sub> ÷ (HSP<sub>ef</sub> · PR) · N = ⌈P<sub>FV</sub> · 1000 ÷ P<sub>panel</sub>⌉ · E<sub>gen</sub> = N · P<sub>panel</sub> · HSP<sub>ef</sub> · PR.</p>
+          <p><span class="sello calculo">Cálculo</span> En serie se suman voltajes: V<sub>cadena</sub> = N<sub>s</sub> · V<sub>panel</sub>. En paralelo se suman corrientes: N<sub>p</sub> = ⌈N ÷ N<sub>s</sub>⌉.</p>
+        </details>
+      </section>
+
+      <!-- 4. Inversor -->
+      <section class="cot-sec" data-sec="inversor" aria-labelledby="t-inv">
+        <h2 id="t-inv">Inversor</h2>
+        <div class="cot-equipo" id="eq-inversor"></div>
+        <div class="cot-campo">
+          <label>Cantidad</label>
+          <div class="cot-paso-num"><button type="button" data-d="-1" data-c="inv" aria-label="Menos">−</button><output id="o-inv">—</output><button type="button" data-d="1" data-c="inv" aria-label="Más">+</button></div>
+        </div>
+        <div class="cot-kpis">
+          <div><span>Potencia de inversores</span><b id="o-pinv">—</b></div>
+          <div><span>Relación CD/CA</span><b id="o-cdca">—</b></div>
+        </div>
+        <ul class="cot-checks" id="chk-inv"></ul>
+        <details class="cot-formula"><summary>Fórmulas</summary>
+          <p><span class="sello calculo">Cálculo</span> Relación CD/CA = potencia de paneles ÷ potencia del inversor. Si es mayor que 1, en las horas de más sol el inversor recorta la potencia.</p>
+        </details>
+      </section>
+
+      <!-- 5. Baterías -->
+      <section class="cot-sec" data-sec="baterias" aria-labelledby="t-bat">
+        <h2 id="t-bat">Baterías</h2>
+        <div class="cot-equipo" id="eq-bateria"></div>
+        <div class="cot-campo">
+          <label>Cantidad</label>
+          <div class="cot-paso-num"><button type="button" data-d="-1" data-c="bat" aria-label="Menos">−</button><output id="o-bat">—</output><button type="button" data-d="1" data-c="bat" aria-label="Más">+</button></div>
+        </div>
+        <div class="cot-campo">
+          <label for="i-dod">Profundidad de descarga, DoD <span class="sello confirmar">Por confirmar</span></label>
+          <input type="number" id="i-dod" step="0.05" min="0.3" max="1" inputmode="decimal">
+        </div>
+        <div class="cot-kpis">
+          <div><span>Energía útil</span><b id="o-butil">—</b></div>
+          <div><span>Respaldo con tu consumo promedio</span><b id="o-bhoras">—</b></div>
+        </div>
+        <details class="cot-formula"><summary>Fórmulas y límites</summary>
+          <p><span class="sello calculo">Cálculo</span> E<sub>útil</sub> = cantidad · E<sub>batería</sub> · DoD · Respaldo = E<sub>útil</sub> ÷ (E<sub>día</sub> ÷ 24).</p>
+          <p><span class="sello confirmar">Por confirmar</span> Supone consumo parejo durante el día; un minisplit encendido de noche lo reduce. La DoD real la define el fabricante.</p>
+        </details>
+      </section>
+
+      <!-- 6. Auto -->
+      <section class="cot-sec" data-sec="auto" aria-labelledby="t-auto">
+        <h2 id="t-auto">Auto eléctrico</h2>
+        <label class="cot-switch"><input type="checkbox" id="i-auto"><span></span>Incluir auto eléctrico y cargador de pared</label>
+        <div class="cot-equipo" id="eq-auto"></div>
+        <div class="cot-campo">
+          <label for="i-cargas">Cargas completas por semana <output id="o-cargas" class="cot-val">—</output></label>
+          <input type="range" id="i-cargas" min="0" max="7" step="1">
+        </div>
+        <div class="cot-kpis">
+          <div><span>Tiempo de una carga</span><b id="o-tcarga">—</b></div>
+          <div><span>Energía extra por día</span><b id="o-kauto">—</b></div>
+          <div><span>Costo de una carga con la red</span><b id="o-ccarga">—</b></div>
+        </div>
+        <details class="cot-formula"><summary>Fórmulas (Hoja 1 del Excel)</summary>
+          <p><span class="sello calculo">Cálculo</span> t = E<sub>batería</sub> ÷ P<sub>cargador</sub> · Costo por carga = E<sub>batería</sub> · tarifa · E<sub>día</sub> = cargas por semana · E<sub>batería</sub> ÷ 7.</p>
+        </details>
+      </section>
+
+      <!-- 7. Presupuesto -->
+      <section class="cot-sec" data-sec="precio" aria-labelledby="t-precio">
+        <h2 id="t-precio">Presupuesto y retorno</h2>
+        <div class="cot-campo">
+          <label for="i-tarifa">Tarifa que pagas <span class="und">MXN/kWh</span> <span class="sello confirmar">Por confirmar</span></label>
+          <input type="number" id="i-tarifa" step="0.01" min="0" inputmode="decimal">
+          <small>Importe de tu recibo ÷ kWh del periodo. El valor inicial viene del Excel del proyecto.</small>
+        </div>
+        <table class="cot-tabla" id="tabla-precio"></table>
+        <div class="cot-kpis">
+          <div><span>Ahorro estimado por año</span><b id="o-ahorro">—</b></div>
+          <div><span>Retorno simple</span><b id="o-retorno">—</b></div>
+        </div>
+        <div class="cot-grafica"><canvas id="g-retorno" aria-label="Flujo acumulado de la inversión por año" role="img"></canvas></div>
+        <details class="cot-formula"><summary>Fórmulas y supuestos</summary>
+          <p><span class="sello calculo">Cálculo</span> Instalación = equipo · 40 % · Total = (equipo + instalación) · 1.16 · Ahorro anual = mín(generación, consumo) · 365 · tarifa · Retorno = total ÷ ahorro anual.</p>
+          <p><span class="sello confirmar">Por confirmar</span> Sin cambios de tarifa ni degradación de paneles; la tarifa real de la CFE es escalonada. Proveedor, enlace y fecha de consulta de los precios están pendientes.</p>
+        </details>
+        <button type="button" class="btn btn-primario cot-pdf" disabled>Reporte PDF · próximamente</button>
+      </section>
+    </div>
+
+    <div class="cot-resumen" aria-live="polite">
+      <div><span>Consumo</span><b id="r-consumo">—</b></div>
+      <div><span>Paneles</span><b id="r-paneles">—</b></div>
+      <div><span>Inversión</span><b id="r-total">—</b></div>
+      <div><span>Retorno</span><b id="r-retorno">—</b></div>
+    </div>
+  </aside>
+
+  <!-- ================= Escena 3D ================= -->
+  <main class="cot-escena" id="escena" aria-label="Casa en 3D. Arrastra para girar, pellizca o usa la rueda para acercar.">
+    <div class="cot-cargando" id="cot-cargando"><span></span>Construyendo tu casa…</div>
+    <div class="cot-hud-sup">
+      <div class="cot-prod"><span>Producción ahora</span><b id="h-prod">—</b><small id="h-sol">—</small></div>
+      <div class="cot-vistas">
+        <button type="button" id="b-interior" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7M5 10v10h14V10"/></svg><span>Ver interior</span></button>
+        <button type="button" id="b-general"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v4M12 16v4M4 12h4M16 12h4"/></svg><span>Vista general</span></button>
+      </div>
+    </div>
+    <p class="cot-pista" id="cot-pista">Toca un aparato para encenderlo o apagarlo</p>
+    <div class="cot-hud-inf">
+      <button type="button" class="cot-play" id="b-play" aria-label="Reproducir el día" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ic-play" d="M8 5v14l11-7Z"/><path class="ic-pausa" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+      <div class="cot-hora">
+        <label for="i-hora">Hora solar <output id="o-hora">11:00</output></label>
+        <input type="range" id="i-hora" min="5" max="19.5" step="0.25">
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="js/vendor/three.min.js"></script>
+<script src="js/vendor/OrbitControls.js"></script>
+<script src="js/vendor/chart.umd.min.js"></script>
+<script src="js/cot-datos.js?v=20261124"></script>
+<script src="js/cot-calculo.js?v=20261124"></script>
+<script src="js/cot-3d.js?v=20261124c"></script>
+<script src="js/cot-app.js?v=20261124d"></script>
+</body>
+</html>
