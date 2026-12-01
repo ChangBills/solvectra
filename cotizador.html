@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/solvectra.css?v=20261124">
-  <link rel="stylesheet" href="css/cotizador.css?v=20261201b">
+  <link rel="stylesheet" href="css/cotizador.css?v=20261201c">
   <script>(function(){try{var t=localStorage.getItem("solvectra-tema");if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"oscuro":"claro";document.documentElement.dataset.tema=t;}catch(e){}})();</script>
 </head>
 <body class="cot">
@@ -42,10 +42,11 @@
     <div class="cot-contenido">
       <!-- 1. Consumo -->
       <section class="cot-sec activa" data-sec="consumo" aria-labelledby="t-consumo">
+        <div class="cot-edif" id="cot-edif" role="group" aria-label="Tipo de edificio"></div>
         <h2 id="t-consumo">¿Cuánta energía usa tu casa?</h2>
-        <p class="cot-ayuda">Enciende o apaga aparatos aquí o tocándolos en la casa. Ajusta potencia y horas con lo que diga su etiqueta.</p>
+        <p class="cot-ayuda" id="ayuda-consumo">Enciende o apaga aparatos aquí o tocándolos en la casa. Ajusta potencia y horas con lo que diga su etiqueta.</p>
         <div class="cot-hero">
-          <div class="ch-prin"><span>Consumo de tu casa</span><b id="o-kdia">—</b><small>por día</small></div>
+          <div class="ch-prin"><span id="ch-tit">Consumo de tu casa</span><b id="o-kdia">—</b><small>por día</small></div>
           <div class="ch-sec">
             <div><span>Por mes</span><b id="o-kmes">—</b></div>
             <div><span>Demanda máxima</span><b id="o-dem">—</b></div>
@@ -54,14 +55,14 @@
         <div id="lista-aparatos" class="cot-aparatos"></div>
         <details class="cot-formula"><summary>Fórmulas y fuente</summary>
           <p><span class="sello calculo">Cálculo</span> Energía de cada aparato: E = n · P · h (Wh/día). Demanda: D = Σ n · P de los encendidos.</p>
-          <p><span class="sello oficial">Dato oficial</span> Potencias y horas iniciales: tabla de consumos de la CFE (reproducida por Conermex), consultada el 24 nov 2026.</p>
+          <div id="fuente-consumo"><p><span class="sello oficial">Dato oficial</span> Potencias y horas iniciales: tabla de consumos de la CFE (reproducida por Conermex), consultada el 24 nov 2026.</p></div>
         </details>
       </section>
 
       <!-- 2. Sol -->
       <section class="cot-sec" data-sec="sol" aria-labelledby="t-sol">
         <h2 id="t-sol">Sol, orientación e inclinación</h2>
-        <p class="cot-ayuda">Gira la casa y cambia la inclinación del techo: verás cómo cambia la energía que reciben los paneles.</p>
+        <p class="cot-ayuda" id="ayuda-sol">Gira la casa y cambia la inclinación del techo: verás cómo cambia la energía que reciben los paneles.</p>
         <div class="cot-campo">
           <label for="i-hsp">Horas solares pico <span class="und">kWh/m²·día</span> <span class="sello oficial">Dato oficial</span></label>
           <input type="number" id="i-hsp" step="0.1" min="1" max="9" inputmode="decimal">
@@ -242,9 +243,9 @@
 <script src="js/vendor/three.min.js"></script>
 <script src="js/vendor/OrbitControls.js"></script>
 <script src="js/vendor/chart.umd.min.js"></script>
-<script src="js/cot-datos.js?v=20261124"></script>
+<script src="js/cot-datos.js?v=20261201"></script>
 <script src="js/cot-calculo.js?v=20261124"></script>
-<script src="js/cot-3d.js?v=20261124h"></script>
-<script src="js/cot-app.js?v=20261124e"></script>
+<script src="js/cot-3d.js?v=20261201c"></script>
+<script src="js/cot-app.js?v=20261201b"></script>
 </body>
 </html>

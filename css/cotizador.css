@@ -539,3 +539,15 @@ body.cot .cot-resumen div { padding: 0 10px; }
 /* La pista «Toca un aparato…» queda arriba de la barra de hora, sin encimarse */
 body.cot .cot-pista { bottom: 104px; }
 @media (max-width: 900px) { body.cot .cot-pista { bottom: 94px; } }
+
+/* ---------- Tipo de edificio (paso 1) ---------- */
+.cot-edif { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 6px 0 18px; }
+.ce-op { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; padding: 10px 4px 9px; border: 1px solid var(--c-linea); border-radius: 14px; background: var(--c-sup); color: var(--c-texto); font: 500 .82rem var(--fuente); cursor: pointer; transition: border-color .2s, background-color .2s, transform .2s, box-shadow .2s; }
+.ce-op:hover { border-color: var(--azul-cielo); transform: translateY(-1px); }
+.ce-ico { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--c-chip); color: var(--c-acento); transition: background-color .2s, color .2s; }
+.ce-ico svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ce-op[aria-pressed="true"] { border-color: var(--azul-brillante); background: var(--c-chip); color: var(--c-titulo); font-weight: 600; box-shadow: 0 6px 16px -10px rgba(15,77,188,.6); }
+.ce-op[aria-pressed="true"] .ce-ico { background: var(--degradado); color: var(--blanco); }
+.ce-op:focus-visible { outline: 3px solid var(--amarillo); outline-offset: 2px; }
+.ca-n { font-weight: 500; color: var(--c-suave); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .ce-op, .ce-ico { transition: none; } }

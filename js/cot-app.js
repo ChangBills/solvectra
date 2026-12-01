@@ -11,11 +11,15 @@
   const mxn2 = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const fin = (v) => Number.isFinite(v);
   const CLAVE = 'solvectra-cot-v1';
+  const ED = D.edificios;
+  ED.casa.cuartos = D.cuartos; ED.casa.aparatos = D.aparatos; ED.casa.luces = ['focos'];
+  const copiaAparatos = (t) => ED[t].aparatos.map((a) => Object.assign({}, a));
 
   /* ---------- Estado ---------- */
   function inicial() {
     return {
-      aparatos: D.aparatos.map((a) => Object.assign({}, a)),
+      edificio: 'casa',
+      aparatos: copiaAparatos('casa'),
       hsp: SUP.hsp.v, pr: SUP.pr.v, lat: SUP.latitud.v, gamma: 0, beta: 20, dia: 79, hora: 11,
       N: null, Ns: null, inv: 1, bat: 1, dod: SUP.dod.v, auto: false, cargas: 2, tarifa: SUP.tarifa.v,
       paso: 'consumo', interior: false
@@ -23,14 +27,16 @@
   }
   let S;
   try { S = Object.assign(inicial(), JSON.parse(localStorage.getItem(CLAVE) || 'null') || {}); } catch (e) { S = inicial(); }
-  if (!Array.isArray(S.aparatos) || S.aparatos.length !== D.aparatos.length) S.aparatos = inicial().aparatos;
+  if (!ED[S.edificio]) S.edificio = 'casa';
+  const mismos = (t, lst) => Array.isArray(lst) && lst.length === ED[t].aparatos.length && lst.every((a, i) => a && a.id === ED[t].aparatos[i].id);
+  if (!mismos(S.edificio, S.aparatos)) S.aparatos = copiaAparatos(S.edificio);
   const guarda = () => { try { localStorage.setItem(CLAVE, JSON.stringify(S)); } catch (e) { /* sin almacenamiento: no pasa nada */ } };
 
   /* ---------- Escena ---------- */
   const casa = window.Casa3D;
   let hay3D = true;
-  try { casa.init($('escena')); } catch (e) { hay3D = false; $('cot-cargando').innerHTML = 'Tu navegador no pudo mostrar la casa en 3D. Los cálculos siguen funcionando.'; }
-  const cap = hay3D ? casa.capacidad() : { total: 21, sur: 15, cochera: 6 };
+  try { casa.init($('escena'), S.edificio); } catch (e) { hay3D = false; $('cot-cargando').innerHTML = 'Tu navegador no pudo mostrar la casa en 3D. Los cálculos siguen funcionando.'; }
+  let cap = hay3D ? casa.capacidad() : { total: 21, sur: 15, cochera: 6 };
   if (hay3D) setTimeout(() => $('cot-cargando').classList.add('listo'), 350);
 
   /* ---------- Tarjetas de equipo (catálogo) ---------- */
@@ -64,22 +70,45 @@
     vpie: '<circle cx="12" cy="9" r="6"/><path d="M12 15v6M8 21h8"/><circle cx="12" cy="9" r="1"/>',
     lavadora: '<rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="13" r="4"/><path d="M8 6h.01M11 6h2"/>',
     plancha: '<path d="M3 17h18l-2-6a4 4 0 0 0-4-3H8"/><path d="M8 8V5h6"/>',
-    bomba: '<path d="M12 3s5 6 5 10a5 5 0 0 1-10 0c0-4 5-10 5-10Z"/>'
+    bomba: '<path d="M12 3s5 6 5 10a5 5 0 0 1-10 0c0-4 5-10 5-10Z"/>',
+    lum: '<path d="M3 7h18l-2 4H5Z"/><path d="M8 15l-1 3M12 15v4M16 15l1 3"/>',
+    proy: '<rect x="3" y="8" width="18" height="9" rx="2"/><circle cx="15" cy="12.5" r="2.5"/><path d="M7 12h3M12 5v3"/>',
+    impr: '<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7Z"/>',
+    exh: '<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M5 6h14M9 10v3M12 10v3M15 10v3M9 16v2M12 16v2M15 16v2"/>'
   };
   const ICO_CUARTO = {
     sala: '<path d="M4 11V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3"/><path d="M3 11a2 2 0 0 1 2 2v2h14v-2a2 2 0 0 1 4 0v5H1v-5a2 2 0 0 1 2-2ZM5 18v2M19 18v2"/>',
     cocina: '<path d="M6 3v8a2 2 0 0 0 4 0V3M8 3v18M17 3c-2 0-3 3-3 6s1 4 3 4v8"/>',
     recamara: '<path d="M3 18V7M21 18v-5a3 3 0 0 0-3-3h-8v8M3 14h18M3 18h18"/><circle cx="7" cy="11" r="2"/>',
-    lavado: '<rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="13" r="4"/>'
+    lavado: '<rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="13" r="4"/>',
+    salon1: '<rect x="3" y="4" width="18" height="11" rx="1"/><path d="M8 20l2-5M16 20l-2-5M7 8h6M7 11h9"/>',
+    salon2: '<rect x="3" y="4" width="18" height="11" rx="1"/><path d="M8 20l2-5M16 20l-2-5M7 8h6M7 11h9"/>',
+    lab: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+    direccion: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/>',
+    coop: '<path d="M3 9l2-5h14l2 5"/><path d="M4 9v11h16V9M3 9h18M9 20v-6h6v6"/>',
+    trabajo: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+    juntas: '<rect x="4" y="9" width="16" height="6" rx="1"/><path d="M7 5v4M12 5v4M17 5v4M7 15v4M12 15v4M17 15v4"/>',
+    recepcion: '<path d="M3 13h18v7H3Z"/><circle cx="12" cy="7" r="3"/>',
+    cocineta: '<path d="M6 3v8a2 2 0 0 0 4 0V3M8 3v18M17 3c-2 0-3 3-3 6s1 4 3 4v8"/>',
+    venta: '<path d="M3 9l2-5h14l2 5"/><path d="M4 9v11h16V9M3 9h18M9 20v-6h6v6"/>',
+    caja: '<rect x="3" y="10" width="18" height="10" rx="2"/><path d="M7 10V5h8v5M7 14h4M15 14h2"/>',
+    bodega: '<path d="M3 9l9-5 9 5v11H3Z"/><path d="M8 20v-6h8v6M8 17h8"/>'
+  };
+  const ICO_EDIF = {
+    casa: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10M10 20v-6h4v6"/>',
+    escuela: '<path d="M2 10l10-6 10 6-10 6Z"/><path d="M6 12v5c3 2 9 2 12 0v-5M22 10v6"/>',
+    oficina: '<rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2M11 21v-3h2v3"/>',
+    tienda: '<path d="M3 9l2-5h14l2 5"/><path d="M4 9v11h16V9M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M9 20v-6h6v6"/>'
   };
   const svg = (p) => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
-  lista.innerHTML = D.cuartos.map((c) => `
+  const cuartos = () => ED[S.edificio].cuartos;
+  const pintaLista = () => { lista.innerHTML = cuartos().map((c) => `
     <div class="ca-cuarto" data-cuarto="${c.id}">
       <div class="ca-cab"><span class="ca-cab-ico">${svg(ICO_CUARTO[c.id] || '')}</span><h3>${c.nombre}</h3><output class="ca-sub">—</output></div>
       ${S.aparatos.map((a, i) => a.cuarto !== c.id ? '' : `
         <div class="ca-fila${a.on ? '' : ' off'}" data-i="${i}" data-id="${a.id}">
-          <span class="ca-ico">${svg(ICO[a.id] || ICO.focos)}</span>
-          <div class="ca-info"><span class="ca-nom">${a.nombre}</span><output class="ca-e">—</output></div>
+          <span class="ca-ico">${svg(ICO[a.ico || a.id] || ICO.focos)}</span>
+          <div class="ca-info"><span class="ca-nom">${a.n > 1 ? `${a.nombre} <span class="ca-n">× ${a.n}</span>` : a.nombre}</span><output class="ca-e">—</output></div>
           <label class="ca-on"><input type="checkbox" ${a.on ? 'checked' : ''} aria-label="Encender ${a.nombre}"><span></span></label>
           <div class="ca-ajustes">
             <label class="ca-num"><input type="number" min="1" max="20000" step="1" value="${a.W}" data-k="W" aria-label="Potencia de ${a.nombre} en watts"><span>W</span></label>
@@ -87,7 +116,8 @@
             <label class="ca-num"><input type="number" min="0" max="24" step="0.25" value="${+a.h.toFixed(2)}" data-k="h" aria-label="Horas al día de ${a.nombre}"><span>h/día</span></label>
           </div>
         </div>`).join('')}
-    </div>`).join('');
+    </div>`).join(''); };
+  pintaLista();
   lista.addEventListener('change', (e) => {
     const fila = e.target.closest('.ca-fila'); if (!fila) return;
     const a = S.aparatos[+fila.dataset.i];
@@ -116,11 +146,35 @@
     });
   }
 
+  /* ---------- Tipo de edificio ---------- */
+  const selEd = $('cot-edif');
+  selEd.innerHTML = Object.keys(ED).map((t) => `<button type="button" class="ce-op" data-ed="${t}" aria-pressed="${t === S.edificio}"><span class="ce-ico">${svg(ICO_EDIF[t])}</span>${ED[t].nombre}</button>`).join('');
+  function textosEdificio() {
+    const e = ED[S.edificio];
+    pon('t-consumo', `¿Cuánta energía usa ${e.tu}?`);
+    pon('ch-tit', `Consumo de ${e.tu}`);
+    pon('ayuda-consumo', `Enciende o apaga aparatos aquí o tocándolos en ${e.la}. Ajusta potencia y horas con lo que diga su etiqueta.`);
+    pon('ayuda-sol', `Gira ${e.la} y cambia la inclinación del techo: verás cómo cambia la energía que reciben los paneles.`);
+    const usados = [...new Set(S.aparatos.map((a) => a.f || 'cfe'))];
+    $('fuente-consumo').innerHTML = e.horas === 'cfe'
+      ? '<p><span class="sello oficial">Dato oficial</span> Potencias y horas iniciales: tabla de consumos de la CFE (reproducida por Conermex), consultada el 24 nov 2026.</p>'
+      : `<p><span class="sello oficial">Dato oficial</span> Potencias: ${usados.map((k) => (k === 'cfe' ? 'tabla de consumos de la CFE (reproducida por Conermex), consultada el 24 nov 2026' : D.fuentes[k])).join('. ')}.</p><p><span class="sello confirmar">Por confirmar</span> Horas de uso y cantidades: supuesto típico de ${e.la}; cámbialas por las reales.</p>`;
+    selEd.querySelectorAll('.ce-op').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ed === S.edificio)));
+  }
+  selEd.addEventListener('click', (ev) => {
+    const b = ev.target.closest('.ce-op'); if (!b || b.dataset.ed === S.edificio) return;
+    S.edificio = b.dataset.ed; S.aparatos = copiaAparatos(S.edificio); S.N = null; S.Ns = null;
+    if (hay3D) { casa.setEdificio(S.edificio); cap = casa.capacidad(); S.aparatos.forEach((a) => casa.setAparato(a.id, a.on)); }
+    pintaLista(); textosEdificio(); $('cot-pista').classList.remove('oculta');
+    calcula();
+    if (hay3D) { setInterior(S.paso === 'consumo'); casa.vista(VISTA_PASO[S.paso] || 'general'); }
+  });
+
   /* ---------- Pasos ---------- */
   document.querySelectorAll('.cot-sec').forEach((sec, i, todas) => {
     const h = sec.querySelector('h2'); if (!h) return;
     const e = document.createElement('span'); e.className = 'cot-eyebrow'; e.textContent = `Paso ${i + 1} de ${todas.length}`;
-    h.before(e);
+    sec.prepend(e);
   });
   const VISTA_PASO = { consumo: 'interior', sol: 'sol', paneles: 'techo', inversor: 'cochera', baterias: 'cochera', auto: 'auto', precio: 'general' };
   function irA(paso, sinVista) {
@@ -221,6 +275,7 @@
     const eDia = c.kWh_dia + (S.auto ? ev.kWh_dia : 0);
     const F = K.factorGeometrico(S.lat, S.beta, S.gamma), hspEf = S.hsp * F;
     const pn = K.paneles(eDia, hspEf, S.pr, CAT.panel.potencia_W);
+    if (hay3D) cap = casa.capacidad();
     if (S.N === null) { S.N = Math.min(cap.total, Math.max(1, pn.sugeridos)); if (hay3D) casa.setPaneles(S.N); }
     S.N = Math.min(cap.total, Math.max(1, S.N));
     const ar0 = K.arreglo(S.N, 1, CAT.panel.tension_V, CAT.inversor.tension_V);
@@ -244,7 +299,7 @@
 
     /* 1. consumo */
     S.aparatos.forEach((a, i) => { const o = lista.querySelector(`.ca-fila[data-i="${i}"] .ca-e`); if (o) o.textContent = a.on ? `${f2.format((a.n * a.W * a.h) / 1000)} kWh/día` : 'Apagado'; });
-    D.cuartos.forEach((cu) => {
+    cuartos().forEach((cu) => {
       const t = S.aparatos.filter((a) => a.on && a.cuarto === cu.id).reduce((s, a) => s + (a.n * a.W * a.h) / 1000, 0);
       const o = lista.querySelector(`.ca-cuarto[data-cuarto="${cu.id}"] .ca-sub`); if (o) o.textContent = `${f1.format(t)} kWh/día`;
     });
@@ -257,7 +312,7 @@
     document.querySelectorAll('#chips-dia button').forEach((b) => b.classList.toggle('activo', +b.dataset.dia === S.dia));
     /* 3. paneles */
     const inp = $('i-n'); inp.max = cap.total; if (+inp.value !== S.N) inp.value = S.N;
-    pon('o-n', `${S.N}${S.N > cap.sur ? ` · ${S.N - cap.sur} en la cochera` : ''}`);
+    pon('o-n', `${S.N}${S.edificio === 'casa' && S.N > cap.sur ? ` · ${S.N - cap.sur} en la cochera` : ''}`);
     pon('o-sug', pn.sugeridos > cap.total ? `Sugerido: ${pn.sugeridos} (caben ${cap.total})` : `Sugerido para tu consumo: ${pn.sugeridos}`);
     $('b-sug').disabled = S.N === Math.min(cap.total, pn.sugeridos);
     const cob = eDia > 0 ? (100 * gen) / eDia : 0;
@@ -302,7 +357,7 @@
     pon('o-ahorro', rt.ahorro_anual > 0 ? mxn.format(rt.ahorro_anual) : '—');
     pon('o-retorno', fin(rt.anios) ? `${f1.format(rt.anios)} años` : '—');
     /* resumen y valores de los pasos */
-    pon('r-consumo', `${f1.format(eDia)} kWh/día`); pon('r-paneles', `${S.N} · ${f2.format(inv.pInst_kW)} kW`);
+    pon('r-consumo', `${f1.format(eDia)} kWh/día`); pon('r-paneles', `${S.N} · ${(inv.pInst_kW >= 10 ? f1 : f2).format(inv.pInst_kW)} kW`);
     pon('r-total', mxn.format(pr.total)); pon('r-retorno', fin(rt.anios) ? `${f1.format(rt.anios)} años` : '—');
     pon('pv-consumo', `${f1.format(eDia)} kWh/día`); pon('pv-sol', `${f1.format(hspEf)} h`); pon('pv-paneles', `${S.N} × ${CAT.panel.potencia_W} W`);
     pon('pv-inversor', `${S.inv} × ${CAT.inversor.potencia_kW} kW`); pon('pv-baterias', S.bat ? `${S.bat} × ${CAT.bateria.energia_kWh} kWh` : 'Sin baterías');
@@ -342,6 +397,7 @@
     if (S.N) casa.setPaneles(S.N);
   }
   $('i-hora').value = S.hora;
+  textosEdificio();
   calcula();
   irA(S.paso || 'consumo');
 })();
