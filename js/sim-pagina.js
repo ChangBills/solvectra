@@ -21,4 +21,24 @@
     const io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('en-pausa', !e.isIntersecting)), { threshold: 0 });
     document.querySelectorAll('[data-anim]').forEach((a) => io.observe(a));
   }
+
+  /* Lectura en vivo (pantallas angostas): copia potencia, voltaje y corriente del simulador
+     y aparece solo mientras los controles están a la vista y las lecturas originales no. */
+  const barra = document.getElementById('sim-lectura');
+  if (barra) {
+    const copia = () => barra.querySelectorAll('[data-de]').forEach((b) => {
+      const o = document.getElementById(b.dataset.de);
+      if (o) b.innerHTML = o.innerHTML.replace(/<small>\s*/g, '<small>');
+    });
+    const mo = new MutationObserver(copia);
+    ['o-p', 'o-v', 'o-i'].forEach((id) => { const o = document.getElementById(id); if (o) mo.observe(o, { childList: true, characterData: true, subtree: true }); });
+    copia();
+    if ('IntersectionObserver' in window) {
+      const ctrl = document.getElementById('controles'), lect = document.querySelector('.sol-lecturas');
+      let enCtrl = false, enLect = true;
+      const pon = () => barra.classList.toggle('ver', enCtrl && !enLect);
+      new IntersectionObserver((es) => { enCtrl = es[0].isIntersecting; pon(); }, { rootMargin: '-30% 0px -20% 0px' }).observe(ctrl);
+      new IntersectionObserver((es) => { enLect = es[0].isIntersecting; pon(); }, { threshold: 0.15 }).observe(lect);
+    }
+  }
 })();
