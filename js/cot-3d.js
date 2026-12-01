@@ -835,7 +835,7 @@
     general:  { pos: [19, 14, 24], mira: [2, 1.5, 0] },
     interior: { pos: [2, 21, 13], mira: [1, 0, 0.5] },
     techo:    { pos: [-6, 13, 19], mira: [2, 3.5, 1.5] },
-    cochera:  { pos: [15, 4.6, 11], mira: [9.6, 1.3, 0.5] },
+    cochera:  { pos: [9.6, 3.4, 12.5], mira: [9.4, 1.2, -0.4] },   // de frente a la cochera: se ven el inversor y las baterías
     sol:      { pos: [30, 20, 34], mira: [0, 4, 0] },
     auto:     { pos: [16, 3.8, 9], mira: [9.2, 0.9, 2.2] }
   };
@@ -854,13 +854,29 @@
   }
   function actualizaEtiquetas() {
     const w = contenedor.clientWidth, h = contenedor.clientHeight, v = new T.Vector3();
+    /* zonas ocupadas por los controles de la escena: arriba (producción y botones) y abajo (barra de la hora) */
+    const limArriba = w < 600 ? 116 : 60, limAbajo = h - (h < 500 ? 96 : 104);
     etiquetas.forEach((e) => {
       const ver = e.modo === 'interior' ? estado.interior : e.modo === 'auto' ? estado.auto : e.modo === 'bat' ? estado.bat > 0 : true;
       v.copy(e.pos); casa.localToWorld(v); v.project(camara);
-      /* fuera de cuadro, o sobre la barra de la hora (abajo): se oculta para no encimarse */
-      const fuera = v.z > 1 || Math.abs(v.x) > 1.1 || Math.abs(v.y) > 1.1 || ((1 - v.y) / 2) * h > h - (h < 500 ? 96 : 104);
-      e.el.style.opacity = ver && !fuera ? '1' : '0';
-      e.el.style.transform = `translate(-50%,-100%) translate(${((v.x + 1) / 2) * w}px, ${((1 - v.y) / 2) * h}px)`;
+      e.x = ((v.x + 1) / 2) * w; e.y = ((1 - v.y) / 2) * h;
+      e.ok = ver && !(v.z > 1 || Math.abs(v.x) > 1.1 || Math.abs(v.y) > 1.1);
+    });
+    /* si dos etiquetas se enciman, la de abajo se recorre hacia abajo */
+    const puestas = [];
+    etiquetas.filter((e) => e.ok).sort((a, b) => a.y - b.y).forEach((e) => {
+      const ew = e.el.offsetWidth || 60, eh = e.el.offsetHeight || 22;
+      for (let k = 0; k < 4; k++) {
+        const choca = puestas.find((p) => Math.abs(p.x - e.x) < (p.w + ew) / 2 + 4 && Math.abs(p.y - e.y) < eh + 3);
+        if (!choca) break;
+        e.y = choca.y + eh + 3;
+      }
+      puestas.push({ x: e.x, y: e.y, w: ew });
+      if (e.y - eh < limArriba || e.y > limAbajo) e.ok = false;
+    });
+    etiquetas.forEach((e) => {
+      e.el.style.opacity = e.ok ? '1' : '0';
+      e.el.style.transform = `translate(-50%,-100%) translate(${e.x}px, ${e.y}px)`;
     });
   }
 

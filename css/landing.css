@@ -237,3 +237,8 @@
   .landing .menu a { padding-inline: 9px; }
   .landing .menu a::after { left: 9px; right: 9px; }
 }
+
+/* Revisión visual: la tarjeta del hero ya no se queda vacía varios segundos (sus renglones entran justo después de la intro)
+   y en celular el indicador «Desliza» tiene más aire bajo la tarjeta */
+html.hi-on.hi-ya .landing .hero-ficha li { transition-delay: calc(.3s + var(--n) * .12s); }
+@media (max-width: 900px) { .landing .hero { padding-bottom: 104px; } }
