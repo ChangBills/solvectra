@@ -226,3 +226,14 @@
 /* ---------- Ajustes finos ---------- */
 .landing ul.promesas { padding-inline: 0; }
 .landing .barra .btn-chico { gap: 0; }          /* «Calcula» + « tu sistema»: el espacio ya va en el texto */
+
+/* «Calcula tu sistema»: el espacio inicial del span se pierde dentro de un botón flex, se repone con margen.
+   El botón no se parte en dos renglones; en pantallas medianas se queda en «Calcula». */
+.landing .barra .btn-chico { white-space: nowrap; }
+.landing .barra .btn-chico .cta-larga { margin-left: .28em; }
+@media (max-width: 1180px) { .landing .barra .cta-larga { display: none; } }
+.landing .barra .logo { flex: none; }
+@media (max-width: 1060px) {
+  .landing .menu a { padding-inline: 9px; }
+  .landing .menu a::after { left: 9px; right: 9px; }
+}

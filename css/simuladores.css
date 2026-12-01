@@ -1,0 +1,66 @@
+/* =========================================================
+   Solvectra · página de simuladores · A01744124
+   Encima de sim-base.css (componentes de ATLAS): misma barra
+   que el cotizador, tipografía del sitio y espaciado propio.
+   ========================================================= */
+body.sim {
+  --fuente: "IBM Plex Sans", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --fuente-titulos: "Poppins", "IBM Plex Sans", system-ui, sans-serif;
+  --trans: .2s cubic-bezier(.2,.7,.2,1);
+  font-family: var(--fuente); font-size: 1rem; line-height: 1.6;
+  background: var(--c-fondo-alt);
+}
+body.sim b, body.sim output, body.sim .resultado { font-variant-numeric: tabular-nums; }
+html { scroll-padding-top: 84px; }
+
+/* ---------- Barra superior (igual que el cotizador) ---------- */
+.cot-barra { position: sticky; top: 0; z-index: 30; height: 64px; display: flex; align-items: center; gap: 16px; padding: 0 20px; background: var(--c-sup); border-bottom: 1px solid var(--c-linea); }
+.cot-logo img { height: 32px; width: auto; }
+.cot-titulo { font-family: var(--fuente-titulos); font-weight: 600; font-size: 1.02rem; letter-spacing: -.01em; color: var(--c-titulo); padding-left: 16px; border-left: 1px solid var(--c-linea); }
+.cot-barra-acc { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.cot-icono-btn { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; border: 1px solid var(--c-linea); background: var(--c-sup); color: var(--c-titulo); cursor: pointer; transition: background-color var(--trans), border-color var(--trans), transform var(--trans); }
+.cot-icono-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.cot-icono-btn:hover { background: var(--c-chip); border-color: var(--azul-cielo); transform: translateY(-1px); }
+.cot-volver { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 16px; border-radius: 999px; text-decoration: none; font-weight: 600; font-size: .875rem; color: var(--azul-marino); background: var(--degradado-sol); box-shadow: 0 1px 0 rgba(255,255,255,.35) inset, 0 6px 16px -8px rgba(245,163,0,.9); transition: transform var(--trans), box-shadow var(--trans); }
+.cot-volver:hover { transform: translateY(-1px); box-shadow: 0 1px 0 rgba(255,255,255,.35) inset, 0 10px 22px -10px rgba(245,163,0,.95); }
+[data-tema="oscuro"] .cot-barra { background: #0E1628; }
+
+/* Saltos a cada simulador */
+.sim-saltos { display: flex; gap: 4px; margin-left: 8px; }
+.sim-saltos a { padding: 8px 12px; border-radius: 999px; font-size: .875rem; font-weight: 500; color: var(--c-suave); text-decoration: none; transition: color var(--trans), background-color var(--trans); }
+.sim-saltos a:hover { color: var(--c-titulo); background: var(--c-chip); }
+
+/* ---------- Encabezado de la página ---------- */
+main#solar { padding: 40px 0 72px; }
+.sim-cab { margin: 0 0 28px; }
+.sim-cab h1 { font-size: clamp(1.75rem, 3.6vw, 2.5rem); font-weight: 600; letter-spacing: -.02em; line-height: 1.1; margin: 0 0 12px; text-wrap: balance; }
+.sim-cab .intro { margin: 0; max-width: 64ch; font-size: 1.05rem; line-height: 1.6; }
+#solar #simulador { margin-top: 0 !important; }
+#solar .panel { box-shadow: 0 1px 2px rgba(11,42,91,.06), 0 12px 30px -14px rgba(11,42,91,.22); }
+#solar .panel h3 { font-weight: 600; letter-spacing: -.01em; }
+#solar #foto { margin-top: 28px !important; }
+
+/* Supuestos plegables */
+.sim-supuestos { margin-top: 20px; }
+.sim-supuestos > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sim-supuestos > summary::-webkit-details-marker { display: none; }
+.sim-supuestos > summary h3 { margin: 0; }
+.sim-supuestos > summary::after { content: "+"; flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--c-linea); color: var(--c-acento); font-size: 1.2rem; line-height: 1; transition: transform var(--trans), background-color var(--trans); }
+.sim-supuestos[open] > summary::after { transform: rotate(45deg); background: var(--c-chip); }
+.sim-supuestos > summary:hover::after { background: var(--c-chip); }
+.sim-supuestos .supuestos { margin: 8px 0 0; }
+
+/* ---------- Celular ---------- */
+@media (max-width: 900px) {
+  .cot-barra { height: 60px; padding: 0 14px; gap: 10px; }
+  .cot-titulo, .sim-saltos { display: none; }
+  .cot-volver span { display: none; }
+  main#solar { padding: 28px 0 56px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cot-icono-btn, .cot-volver, .sim-saltos a, .sim-supuestos > summary::after { transition: none; }
+}
+
+/* Etiquetas en tipo oración, como el resto del sitio */
+#solar .sub-res { text-transform: none; letter-spacing: 0; font-size: .875rem; font-weight: 600; color: var(--c-titulo); }
+#solar .panel .cab h3 { margin-bottom: 8px; }
