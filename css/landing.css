@@ -1,0 +1,228 @@
+/* =========================================================
+   Solvectra · Pulido de diseño de la landing (solo index.html)
+   Concepto: precisión de ingeniería. Estructura limpia, bordes finos,
+   cifras tabulares y sombras discretas teñidas del azul de la marca.
+   Reglas: mismos textos, misma paleta, mismas secciones y funciones.
+   Todo va bajo .landing para no tocar el cotizador.
+   ========================================================= */
+
+/* ---------- Tokens ---------- */
+.landing {
+  --fuente: "IBM Plex Sans", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --fuente-titulos: "Poppins", "IBM Plex Sans", system-ui, sans-serif;
+  /* escala tipográfica (razón ≈ 1.25, base 17 px) */
+  --t-xs: .8125rem;   /* 13 */
+  --t-s: .9375rem;    /* 15 */
+  --t-m: 1.0625rem;   /* 17 · texto */
+  --t-l: 1.25rem;     /* 20 */
+  --t-xl: 1.5625rem;  /* 25 */
+  --t-2xl: clamp(1.85rem, 3.2vw, 2.6rem);
+  --t-3xl: clamp(2.3rem, 5vw, 3.7rem);
+  /* espacios (múltiplos de 8) */
+  --e-1: 8px; --e-2: 16px; --e-3: 24px; --e-4: 32px; --e-5: 48px; --e-6: 64px;
+  --sec: clamp(72px, 9vw, 120px);
+  /* esquinas por jerarquía */
+  --r-mayor: 22px; --r-media: 16px; --r-menor: 10px;
+  /* sombras con tinte de marca */
+  --sombra-mayor: 0 1px 2px rgba(11,42,91,.06), 0 14px 34px -14px rgba(11,42,91,.22);
+  --sombra-hover: 0 2px 4px rgba(11,42,91,.06), 0 20px 40px -16px rgba(11,42,91,.28);
+  --trans: .2s cubic-bezier(.2,.7,.2,1);
+}
+[data-tema="oscuro"] .landing {
+  --sombra-mayor: 0 1px 0 rgba(255,255,255,.03) inset, 0 16px 36px -16px rgba(0,0,0,.7);
+  --sombra-hover: 0 1px 0 rgba(255,255,255,.04) inset, 0 22px 44px -16px rgba(0,0,0,.8);
+}
+
+/* ---------- Base tipográfica ---------- */
+.landing { font-family: var(--fuente); font-size: var(--t-m); line-height: 1.62; font-feature-settings: "kern"; text-rendering: optimizeLegibility; }
+.landing p { max-width: 68ch; }
+.landing h1, .landing h2, .landing h3 { font-family: var(--fuente-titulos); text-wrap: balance; }
+.landing h2 { font-size: var(--t-2xl); font-weight: 600; letter-spacing: -.022em; line-height: 1.12; max-width: 22ch; margin-bottom: var(--e-2); }
+.landing h3 { font-size: var(--t-l); font-weight: 600; letter-spacing: -.01em; line-height: 1.25; }
+.landing .intro { font-size: var(--t-l); line-height: 1.55; max-width: 58ch; color: var(--c-suave); margin-bottom: 0; }
+.landing output, .landing .v-grande, .landing .res output, .landing .pp-n, .landing .viz-cob-v { font-variant-numeric: tabular-nums; }
+
+/* Etiqueta de sección: misma palabra, sin mayúsculas forzadas */
+.landing .etiqueta { text-transform: none; letter-spacing: .005em; font-size: var(--t-s); font-weight: 600; margin-bottom: var(--e-2); }
+.landing .hito-n { text-transform: none; letter-spacing: 0; font-size: var(--t-xs); font-weight: 500; }
+.landing .desliza { text-transform: none; letter-spacing: .02em; font-size: var(--t-xs); }
+
+/* ---------- Ritmo de secciones ---------- */
+.landing main > section { padding-block: var(--sec); }
+.landing main > section.proceso-sec { padding-block: 0; }
+.landing .rejilla { margin-top: var(--e-5); gap: var(--e-3); }
+.landing .sub-tit { margin-top: var(--e-6); margin-bottom: var(--e-3); font-size: var(--t-xl); }
+.landing .contenedor { width: min(1180px, 100% - 48px); }
+
+/* ---------- Barra superior ---------- */
+.landing .barra .contenedor { min-height: 68px; }
+.landing .menu a { font-weight: 500; font-size: var(--t-s); color: var(--c-texto); padding: 10px 14px; position: relative; transition: color var(--trans), background-color var(--trans); }
+.landing .menu a::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: 4px; height: 2px; border-radius: 2px; background: var(--amarillo); transform: scaleX(0); transform-origin: left; transition: transform var(--trans); }
+.landing .menu a:hover { background: transparent; color: var(--c-acento); }
+.landing .menu a:hover::after, .landing .menu a.activo::after { transform: scaleX(1); }
+.landing .menu a.activo { background: transparent; color: var(--c-titulo); }
+
+/* ---------- Botones ---------- */
+.landing .btn { min-height: 50px; padding: 0 26px; font-family: var(--fuente); font-weight: 600; font-size: var(--t-s); letter-spacing: .005em; transition: transform var(--trans), box-shadow var(--trans), background-color var(--trans), border-color var(--trans), filter var(--trans); }
+.landing .btn-chico { min-height: 40px; padding: 0 18px; }
+.landing .btn:hover { transform: translateY(-1px); }
+.landing .btn:active { transform: translateY(0) scale(.98); transition-duration: .08s; }
+.landing .btn-primario { box-shadow: 0 1px 0 rgba(255,255,255,.35) inset, 0 8px 20px -10px rgba(245,163,0,.9); }
+.landing .btn-primario:hover { filter: saturate(1.08) brightness(1.03); box-shadow: 0 1px 0 rgba(255,255,255,.35) inset, 0 14px 28px -12px rgba(245,163,0,.95); }
+.landing .btn-secundario { border: 1.5px solid rgba(255,255,255,.55); }
+.landing .btn-secundario:hover { background: rgba(255,255,255,.1); border-color: var(--blanco); }
+.landing :focus-visible { outline: 3px solid var(--amarillo); outline-offset: 3px; }
+.landing .ver-mas { min-height: 44px; font-family: var(--fuente); font-size: var(--t-s); transition: color var(--trans); }
+.landing .ver-mas:hover { color: var(--azul-principal); }
+[data-tema="oscuro"] .landing .ver-mas:hover { color: var(--azul-hielo); }
+
+/* ---------- Portada ---------- */
+.landing .hero { padding-top: clamp(56px, 8vw, 112px); padding-bottom: clamp(96px, 10vw, 136px); }
+.landing .hero > .contenedor { gap: clamp(32px, 5vw, 72px); }
+.landing .hero h1 { font-size: var(--t-3xl); font-weight: 600; letter-spacing: -.03em; line-height: 1.04; max-width: 15ch; margin-bottom: 0; }
+.landing .hero-intro { margin-bottom: var(--e-4); }
+.landing .intro-nombre { font-weight: 600; letter-spacing: .16em; }
+.landing .intro-frase { font-size: var(--t-m); color: var(--azul-hielo); opacity: .9; }
+.landing .hero .botones { margin-top: var(--e-5); gap: 14px; }
+.landing .hero-ficha { border-radius: var(--r-media); padding: 18px 20px; font-size: var(--t-s); box-shadow: 0 28px 56px -18px rgba(7,27,61,.55), 0 2px 6px rgba(7,27,61,.2); border: 1px solid rgba(255,255,255,.6); }
+.landing .hero-ficha strong { font-weight: 600; font-size: var(--t-m); margin-bottom: 10px; letter-spacing: -.01em; }
+.landing .hero-ficha ul { gap: 7px; }
+.landing .hero-ficha li { color: var(--c-texto); line-height: 1.35; }
+[data-tema="oscuro"] .landing .hero-ficha { border-color: var(--c-linea); }
+
+/* Banda de compromisos */
+.landing .promesas { grid-template-columns: repeat(4, 1fr); }
+.landing .promesa { justify-content: center; gap: 10px; padding: 22px 16px; font-family: var(--fuente); font-weight: 600; font-size: var(--t-s); letter-spacing: .005em; border-left: 1px solid rgba(142,197,255,.16); }
+.landing .promesa:first-child { border-left: 0; padding-left: 16px; }
+.landing .promesa svg { width: 20px; height: 20px; }
+
+/* ---------- Tarjetas: jerarquía ---------- */
+/* el brillo que sigue al mouse en todas las tarjetas se quita: distrae y no indica nada */
+.landing .tarjeta::before { display: none; }
+/* secundarias: planas, con borde fino */
+.landing .tarjeta { border-radius: var(--r-media); box-shadow: none; padding: var(--e-3); }
+.landing .valores .valor { padding: 28px 26px 18px; }
+.landing .valor .icono { width: 44px; height: 44px; border-radius: 12px; margin-bottom: var(--e-2); }
+.landing .valor h3 { font-size: var(--t-l); }
+.landing .valor .corto { font-size: var(--t-m); margin-top: 4px; }
+.landing .cliente { border-style: solid; border-radius: var(--r-media); padding: 20px; gap: 16px; transition: border-color var(--trans); }
+.landing .cliente:hover { border-color: var(--azul-cielo); }
+.landing .cliente b { font-size: var(--t-m); font-weight: 600; }
+.landing .cliente span:not(.icono) { font-size: var(--t-s); }
+/* principales: elevadas con sombra de marca */
+.landing .hito-tarjeta, .landing .cot-form, .landing .cot-res { border-radius: var(--r-mayor); box-shadow: var(--sombra-mayor); }
+.landing .hito-tarjeta { padding: 22px 24px 12px; transition: border-color var(--trans), box-shadow var(--trans); }
+.landing .hito-tarjeta:hover { box-shadow: var(--sombra-hover); }
+.landing .hito-cab h3 { font-size: var(--t-xl); letter-spacing: -.015em; }
+.landing .frase { font-size: var(--t-m); }
+.landing .ia-caja { border-radius: 18px; }
+.landing .det-in p { font-size: var(--t-m); line-height: 1.6; }
+.landing .det-lista div { border-radius: var(--r-menor); padding: 12px 14px; }
+.landing .det-lista dt { text-transform: none; letter-spacing: 0; font-size: var(--t-xs); font-weight: 600; }
+.landing .det-lista dd { font-size: var(--t-s); }
+.landing .det-formula { border-radius: var(--r-menor); font-family: var(--fuente); }
+
+/* ---------- Quiénes somos ---------- */
+.landing .frase-luz { font-size: clamp(1.6rem, 3vw, 2.5rem); font-weight: 500; letter-spacing: -.02em; line-height: 1.3; max-width: 30ch; }
+.landing .nosotros-escena { gap: clamp(40px, 6vw, 88px); }
+.landing .simbolo-vivo figcaption b { font-weight: 600; font-size: var(--t-m); }
+.landing .simbolo-vivo figcaption span { font-size: var(--t-s); }
+
+/* ---------- Proceso ---------- */
+.landing .pp-cab h2 { max-width: 14ch; }
+.landing .pp-punto { font-family: var(--fuente); font-size: var(--t-m); min-height: 44px; }
+.landing .pp-t { font-weight: 600; letter-spacing: -.02em; }
+.landing .pp-d { font-size: var(--t-l); line-height: 1.45; }
+
+/* ---------- Cotizador (estimador rápido) ---------- */
+.landing .cotizador { gap: var(--e-3); margin-top: var(--e-5); }
+.landing .cot-form, .landing .cot-res { padding: var(--e-4); }
+.landing .cot-form h3 { font-size: var(--t-xl); margin-bottom: var(--e-3); }
+.landing .campo { margin-bottom: 22px; gap: 8px; }
+.landing .campo label { font-size: var(--t-s); font-weight: 600; }
+.landing .campo small { font-size: var(--t-xs); line-height: 1.5; }
+.landing .campo input, .landing .campo select { min-height: 50px; border-radius: 12px; font-family: var(--fuente); font-size: var(--t-m); transition: border-color var(--trans), box-shadow var(--trans), background-color var(--trans); }
+.landing .campo input:hover, .landing .campo select:hover { border-color: var(--azul-cielo); }
+.landing .campo-extra summary, .landing .formulas summary { font-size: var(--t-s); }
+.landing .res-principal { border-radius: 18px; padding: 24px; }
+.landing .v-grande { font-weight: 600; letter-spacing: -.03em; }
+.landing .res { border-radius: 14px; padding: 14px 16px; }
+.landing .res .k { font-size: var(--t-xs); }
+.landing .res output { font-weight: 600; font-size: var(--t-l); }
+.landing .formulas ol { font-size: var(--t-s); line-height: 1.55; }
+.landing .aviso { border-radius: var(--r-menor); font-size: var(--t-s); }
+.landing .cot-completo { margin-top: var(--e-3); border-radius: var(--r-mayor); padding: 26px 30px; gap: 18px 32px; }
+.landing .cot-completo h3 { font-size: var(--t-xl); }
+.landing .cot-completo p { font-size: var(--t-s); }
+.landing .hitos li { font-size: var(--t-xs); padding: 6px 12px; }
+
+/* ---------- Confianza ---------- */
+.landing .confianza { margin-top: var(--e-5); }
+.landing .sellos-guia { font-size: var(--t-s); }
+.landing .sello-btn { font-family: var(--fuente); font-size: var(--t-s); padding: 9px 16px; min-height: 44px; }
+.landing .sellos-pantalla { border-radius: var(--r-mayor); box-shadow: var(--sombra-mayor); }
+.landing .sello-def b { font-weight: 600; font-size: var(--t-l); letter-spacing: -.01em; }
+
+/* ---------- Piloto ---------- */
+.landing .equipos { margin-top: var(--e-5); gap: var(--e-2); }
+.landing .equipo { border-radius: var(--r-media); padding: 32px 18px 26px; gap: 14px; }
+.landing .equipo b { font-size: var(--t-m); font-weight: 600; }
+
+/* ---------- Preguntas frecuentes ---------- */
+.landing .faq { margin-top: var(--e-5); gap: 12px var(--e-2); }
+.landing .faq details { border-radius: 14px; padding: 0 22px; transition: border-color var(--trans), box-shadow var(--trans); }
+.landing .faq details:hover { border-color: var(--azul-cielo); }
+.landing .faq details[open] { border-color: var(--azul-cielo); box-shadow: var(--sombra-mayor); }
+.landing .faq summary { font-family: var(--fuente); font-weight: 600; font-size: var(--t-m); line-height: 1.4; padding: 20px 44px 20px 0; min-height: 44px; }
+.landing .faq summary::after { content: "+"; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--c-chip); font-size: 1.15rem; line-height: 1; transition: transform var(--trans), background-color var(--trans); }
+.landing .faq details[open] summary::after { background: var(--amarillo); color: var(--azul-marino); }
+.landing .faq details p { font-size: var(--t-m); line-height: 1.62; padding-bottom: 22px; max-width: 62ch; }
+
+/* ---------- Llamado final y pie ---------- */
+.landing .cta-final h2 { font-size: clamp(2rem, 4vw, 3rem); max-width: 20ch; }
+.landing .cta-final p { font-size: var(--t-l); margin-inline: auto; }
+.landing .cta-final .btn { margin-top: var(--e-2); }
+.landing footer { padding: var(--e-6) 0 var(--e-4); }
+.landing .pie { gap: var(--e-5); align-items: start; }
+.landing .pie p { font-size: var(--t-s); line-height: 1.6; }
+.landing .pie-nav { gap: 10px 24px; }
+.landing .pie-nav a { font-size: var(--t-s); transition: color var(--trans); }
+.landing .pie a { text-underline-offset: 3px; }
+.landing .aparte { font-size: var(--t-xs) !important; line-height: 1.65; padding-top: var(--e-3); max-width: none; }
+
+/* ---------- Celular y tableta ---------- */
+@media (max-width: 900px) {
+  .landing .pp-cab h2 { max-width: none; font-size: clamp(1.5rem, 6vw, 2rem); }
+  .landing .nosotros-escena { gap: var(--e-4); }
+  .landing .promesas { grid-template-columns: repeat(2, 1fr); }
+  .landing .promesa:nth-child(3) { border-left: 0; }
+}
+@media (max-width: 600px) {
+  .landing { --sec: 64px; --t-l: 1.125rem; --t-xl: 1.3rem; }
+  .landing .contenedor { width: min(1180px, 100% - 40px); }
+  .landing h2 { font-size: clamp(1.65rem, 7.4vw, 2rem); max-width: none; }
+  .landing .hero { padding-top: 40px; padding-bottom: 88px; }
+  .landing .hero h1 { font-size: clamp(2.05rem, 9.6vw, 2.5rem); max-width: none; }
+  .landing .hero-intro { margin-bottom: var(--e-3); }
+  .landing .hero .botones { margin-top: var(--e-4); }
+  .landing .intro { font-size: var(--t-m); }
+  .landing .rejilla { margin-top: var(--e-4); gap: var(--e-2); }
+  .landing .promesas { grid-template-columns: 1fr; }
+  .landing .promesa, .landing .promesa:first-child { justify-content: flex-start; padding: 15px 0; border-left: 0; }
+  .landing .frase-luz { font-size: 1.5rem; }
+  .landing .hito-tarjeta { padding: 18px 18px 8px; }
+  .landing .hito-cab h3 { font-size: 1.15rem; }
+  .landing .cot-form, .landing .cot-res { padding: 22px 18px; border-radius: var(--r-media); }
+  .landing .cot-completo { padding: 22px 20px; border-radius: var(--r-media); }
+  .landing .equipo { padding: 24px 12px 20px; }
+  .landing .faq details { padding: 0 18px; }
+  .landing .faq summary { padding: 18px 40px 18px 0; }
+  .landing .pie { gap: var(--e-4); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing .btn, .landing .menu a::after, .landing .faq details, .landing .faq summary::after, .landing .hito-tarjeta, .landing .cliente { transition: none; }
+}
+
+/* ---------- Ajustes finos ---------- */
+.landing ul.promesas { padding-inline: 0; }
+.landing .barra .btn-chico { gap: 0; }          /* «Calcula» + « tu sistema»: el espacio ya va en el texto */
