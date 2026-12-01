@@ -355,3 +355,187 @@ body.cot { overflow: hidden; background: var(--c-fondo-alt); }
   .ca-ico { width: 38px; height: 38px; }
   .ca-fila .ca-num input { width: 56px; }
 }
+
+/* =========================================================
+   Pulido de diseño v3 · «tablero de instrumentos»
+   Mismos textos, colores, pasos y funciones. Solo tipografía,
+   espaciado, jerarquía, controles y celular.
+   ========================================================= */
+body.cot {
+  --fuente: "IBM Plex Sans", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --fuente-titulos: "Poppins", "IBM Plex Sans", system-ui, sans-serif;
+  --t-xs: .78rem; --t-s: .875rem; --t-m: .96875rem; --t-l: 1.125rem; --t-xl: 1.4rem;
+  --trans: .2s cubic-bezier(.2,.7,.2,1);
+  --vidrio: rgba(11,42,91,.78);
+  --vidrio-borde: rgba(234,243,255,.16);
+  --sombra-mayor: 0 1px 2px rgba(11,42,91,.06), 0 12px 30px -14px rgba(11,42,91,.22);
+  font-family: var(--fuente); font-size: var(--t-m); line-height: 1.55;
+}
+body.cot b, body.cot output, body.cot .cot-val, body.cot td { font-variant-numeric: tabular-nums; }
+
+/* ---------- Barra superior ---------- */
+body.cot .cot-barra { height: 64px; padding: 0 20px; gap: 16px; }
+body.cot .cot-titulo { font-weight: 600; font-size: 1.02rem; letter-spacing: -.01em; padding-left: 16px; }
+body.cot .cot-icono-btn { width: 40px; height: 40px; border-radius: 12px; transition: background-color var(--trans), border-color var(--trans), transform var(--trans); }
+body.cot .cot-icono-btn:hover { border-color: var(--azul-cielo); transform: translateY(-1px); }
+body.cot .cot-volver { min-height: 40px; padding: 0 16px; font-weight: 600; font-size: var(--t-s); box-shadow: 0 1px 0 rgba(255,255,255,.35) inset, 0 6px 16px -8px rgba(245,163,0,.9); transition: transform var(--trans), box-shadow var(--trans); }
+body.cot .cot-volver:hover { transform: translateY(-1px); box-shadow: 0 1px 0 rgba(255,255,255,.35) inset, 0 10px 22px -10px rgba(245,163,0,.95); }
+body.cot :focus-visible { outline: 3px solid var(--amarillo); outline-offset: 2px; }
+@media (min-width: 901px) { body.cot .cot-app { height: calc(100vh - 64px); } }
+@supports (height: 100dvh) { @media (min-width: 901px) { body.cot .cot-app { height: calc(100dvh - 64px); } } }
+
+/* ---------- Encabezado de cada paso ---------- */
+body.cot .cot-eyebrow { text-transform: none; letter-spacing: .005em; font-size: var(--t-s); font-weight: 600; margin-bottom: 4px; }
+body.cot .cot-sec h2 { font-size: var(--t-xl); font-weight: 600; letter-spacing: -.02em; line-height: 1.2; margin-bottom: 8px; text-wrap: balance; }
+body.cot .cot-sub { font-size: var(--t-l); font-weight: 600; letter-spacing: -.01em; margin: 28px 0 12px; }
+body.cot .cot-ayuda { font-size: var(--t-m); line-height: 1.55; margin-bottom: 18px; max-width: 46ch; }
+body.cot .cot-contenido { padding: 26px 24px 32px; }
+
+/* ---------- Cifras (KPI) ---------- */
+body.cot .cot-kpis { gap: 10px; margin: 18px 0; }
+body.cot .cot-kpis > div { padding: 14px 16px; gap: 4px; border-radius: 14px; background: var(--c-sup); }
+body.cot .cot-kpis span { font-size: var(--t-xs); line-height: 1.35; }
+body.cot .cot-kpis b { font-family: var(--fuente-titulos); font-weight: 600; font-size: 1.2rem; letter-spacing: -.01em; }
+body.cot .ch-prin { padding: 18px 20px; border-radius: 18px; }
+body.cot .ch-prin span { text-transform: none; letter-spacing: 0; font-size: var(--t-s); font-weight: 500; }
+body.cot .ch-prin b { font-weight: 600; letter-spacing: -.025em; }
+body.cot .ch-sec div { padding: 12px 16px; background: var(--c-sup); }
+body.cot .ch-sec span { font-size: var(--t-xs); }
+body.cot .ch-sec b { font-weight: 600; }
+
+/* ---------- Campos y deslizadores ---------- */
+body.cot .cot-campo { gap: 8px; margin: 20px 0; }
+body.cot .cot-campo label { font-size: var(--t-s); font-weight: 600; }
+body.cot .cot-campo small { font-size: var(--t-xs); line-height: 1.5; }
+body.cot .cot-campo input[type=number] { min-height: 46px; border-radius: 12px; font-family: var(--fuente); font-size: var(--t-m); font-weight: 500; transition: border-color var(--trans), box-shadow var(--trans); }
+body.cot .cot-campo input[type=number]:hover { border-color: var(--azul-cielo); }
+body.cot .cot-val { font-family: var(--fuente-titulos); font-weight: 600; font-size: var(--t-m); }
+body.cot .cot-escala { font-size: var(--t-xs); margin-top: -2px; }
+body.cot input[type=range]::-webkit-slider-runnable-track { height: 5px; }
+body.cot input[type=range]::-webkit-slider-thumb { width: 22px; height: 22px; margin-top: -8.5px; transition: transform var(--trans), box-shadow var(--trans); }
+body.cot input[type=range]:hover::-webkit-slider-thumb { transform: scale(1.12); box-shadow: 0 0 0 6px rgba(47,128,237,.16), 0 2px 8px rgba(11,42,91,.3); }
+body.cot input[type=range]:active::-webkit-slider-thumb { transform: scale(1.18); }
+body.cot .cot-chips { gap: 8px; }
+body.cot .cot-chips button { min-height: 38px; padding: 4px 14px; font-family: var(--fuente); font-size: var(--t-s); font-weight: 500; transition: background-color var(--trans), border-color var(--trans), color var(--trans); }
+body.cot .cot-chips button:hover { border-color: var(--azul-cielo); }
+body.cot .cot-mini { min-height: 36px; padding: 4px 14px; font-family: var(--fuente); font-size: var(--t-s); transition: background-color var(--trans), color var(--trans); }
+body.cot .cot-mini:not(:disabled):hover { background: var(--azul-principal); border-color: var(--azul-principal); color: var(--blanco); }
+body.cot .cot-paso-num { border-radius: 12px; background: var(--c-sup-2); }
+body.cot .cot-paso-num button { transition: background-color var(--trans), color var(--trans); }
+body.cot .cot-paso-num button:hover { background: var(--azul-principal); color: var(--blanco); }
+body.cot .cot-paso-num output { font-weight: 600; }
+body.cot .cot-switch { font-size: var(--t-m); }
+body.cot .cot-nota { font-size: var(--t-s); }
+
+/* ---------- Tarjeta de equipo (catálogo) ---------- */
+body.cot .cot-equipo { padding: 18px; border-radius: 16px; background: var(--c-sup); box-shadow: var(--sombra-mayor); }
+body.cot .ce-marca { text-transform: none; letter-spacing: 0; font-size: var(--t-s); font-weight: 500; }
+body.cot .ce-cab b { font-weight: 600; font-size: var(--t-l); letter-spacing: -.015em; margin-top: 2px; }
+body.cot .cot-equipo dl { gap: 0; margin-top: 14px; border-top: 1px solid var(--c-linea); }
+body.cot .cot-equipo dl > div { padding: 10px 0; border-bottom: 1px solid var(--c-linea); }
+body.cot .cot-equipo dl > div:nth-child(odd) { padding-right: 12px; }
+body.cot .cot-equipo dt { font-size: var(--t-xs); }
+body.cot .cot-equipo dd { font-size: var(--t-m); font-weight: 600; }
+body.cot .cot-equipo dd small { font-size: var(--t-xs); font-weight: 400; }
+body.cot .ce-nd { font-size: var(--t-xs); line-height: 1.6; margin-top: 12px; }
+
+/* ---------- Verificaciones, arreglo y fórmulas ---------- */
+body.cot .cot-checks { gap: 8px; }
+body.cot .cot-checks li { padding: 10px 12px 10px 40px; border-radius: 12px; font-size: var(--t-s); line-height: 1.45; }
+body.cot .cot-checks li::before { left: 12px; top: 10px; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-size: .7rem; background: var(--c-chip); }
+body.cot .cot-checks li.ok::before { background: rgba(30,158,90,.12); }
+body.cot .cot-checks li.aviso::before { left: 12px; background: rgba(245,163,0,.18); color: #B87A00; }
+body.cot .cot-checks li.mal::before { background: rgba(194,65,12,.12); }
+body.cot .cot-checks li.nd::before { left: 12px; }
+body.cot .ar-k { font-size: var(--t-xs); width: 66px; }
+body.cot .ar-v { font-family: var(--fuente-titulos); font-weight: 600; }
+body.cot .cot-cob-k { font-size: var(--t-s); }
+body.cot .cot-cob-k b { font-weight: 600; }
+body.cot .cot-formula { margin-top: 22px; padding-top: 14px; }
+body.cot .cot-formula summary { font-size: var(--t-s); transition: color var(--trans); }
+body.cot .cot-formula summary:hover { color: var(--azul-principal); }
+body.cot .cot-formula p { font-size: var(--t-s); line-height: 1.6; }
+
+/* ---------- Aparatos ---------- */
+body.cot .ca-fila { background: var(--c-sup); }
+body.cot .ca-fila .ca-nom { font-weight: 600; }
+body.cot .ca-fila .ca-num input { font-family: var(--fuente); font-weight: 600; }
+body.cot .ca-cuarto .ca-cab h3 { font-weight: 600; font-size: var(--t-l); letter-spacing: -.01em; }
+body.cot .ca-sub { font-family: var(--fuente); }
+
+/* ---------- Presupuesto ---------- */
+body.cot .cot-tabla { font-size: var(--t-s); background: var(--c-sup); box-shadow: var(--sombra-mayor); }
+body.cot .cot-tabla th { text-transform: none; letter-spacing: 0; font-size: var(--t-xs); font-weight: 600; padding-top: 10px; padding-bottom: 10px; background: var(--c-sup-2); }
+body.cot .cot-tabla td { padding-top: 10px; padding-bottom: 10px; }
+body.cot .cot-tabla tfoot td { font-weight: 600; font-size: var(--t-l); letter-spacing: -.01em; }
+body.cot .cot-pdf { min-height: 48px; font-family: var(--fuente); }
+
+/* ---------- Barra de resumen ---------- */
+body.cot .cot-resumen { gap: 0; padding: 12px 8px calc(12px + env(safe-area-inset-bottom, 0px)); }
+body.cot .cot-resumen div { padding: 0 12px; border-left: 1px solid rgba(142,197,255,.16); gap: 2px; }
+body.cot .cot-resumen div:first-child { border-left: 0; }
+body.cot .cot-resumen span { text-transform: none; letter-spacing: 0; font-size: var(--t-xs); font-weight: 500; }
+body.cot .cot-resumen b { font-family: var(--fuente); font-weight: 600; font-size: var(--t-s); }
+
+/* ---------- Columna de pasos ---------- */
+body.cot .cot-paso .cp-t { font-family: var(--fuente); }
+body.cot .cot-paso:focus-visible .cp-ico { outline: 3px solid var(--amarillo); outline-offset: 2px; }
+body.cot .cot-paso:focus-visible { outline: none; }
+
+/* ---------- Controles sobre la casa: un solo estilo de vidrio ---------- */
+body.cot .cot-prod, body.cot .cot-vistas button, body.cot .cot-hud-inf, body.cot .cot-pista, body.cot .et3d {
+  background: var(--vidrio); color: var(--blanco); border: 1px solid var(--vidrio-borde);
+  backdrop-filter: blur(12px) saturate(1.2); -webkit-backdrop-filter: blur(12px) saturate(1.2);
+  box-shadow: 0 12px 30px -14px rgba(7,27,61,.6);
+}
+body.cot .cot-prod { padding: 12px 16px; border-radius: 16px; gap: 2px; }
+body.cot .cot-prod span { text-transform: none; letter-spacing: 0; font-size: var(--t-xs); font-weight: 500; color: #B9D3F5; }
+body.cot .cot-prod b { font-weight: 600; font-size: 1.75rem; letter-spacing: -.02em; }
+body.cot .cot-prod small { font-size: var(--t-xs); color: var(--azul-hielo); }
+body.cot .cot-vistas button { font-family: var(--fuente); font-weight: 500; font-size: var(--t-s); min-height: 40px; padding: 0 14px; transition: background-color var(--trans), color var(--trans), transform var(--trans); }
+body.cot .cot-vistas button:hover { background: rgba(15,77,188,.9); transform: translateY(-1px); }
+body.cot .cot-vistas button[aria-pressed="true"] { background: var(--amarillo); color: var(--azul-marino); border-color: transparent; }
+body.cot .cot-hud-inf { border-radius: 18px; padding: 10px 18px 10px 10px; }
+body.cot .cot-hora label { color: var(--blanco); font-family: var(--fuente); font-weight: 500; font-size: var(--t-s); }
+body.cot .cot-hora output { font-weight: 600; color: var(--amarillo); }
+body.cot .cot-play { box-shadow: 0 6px 16px -6px rgba(245,163,0,.9); transition: transform var(--trans); }
+body.cot .cot-play:hover { transform: scale(1.06); }
+body.cot .cot-pista { font-family: var(--fuente); font-size: var(--t-xs); }
+body.cot .et3d { font-family: var(--fuente); font-weight: 600; font-size: var(--t-xs); padding: 3px 10px; box-shadow: 0 6px 14px -6px rgba(7,27,61,.6); }
+[data-tema="oscuro"] body.cot .cot-hud-inf, [data-tema="oscuro"] body.cot .cot-vistas button:not([aria-pressed="true"]) { background: var(--vidrio); color: var(--blanco); }
+[data-tema="oscuro"] body.cot .cot-hora label { color: var(--blanco); }
+
+/* ---------- Celular ---------- */
+@media (max-width: 900px) {
+  body.cot .cot-barra { height: 60px; padding: 0 14px; }
+  body.cot .cot-contenido { padding: 22px 20px 28px; }
+  body.cot .cot-sec h2 { font-size: 1.3rem; }
+  body.cot .cot-paso .cp-t { font-size: var(--t-s); font-weight: 500; }
+  body.cot .cot-paso.activo .cp-t { font-weight: 600; }
+  body.cot .cot-prod { padding: 8px 12px; }
+  body.cot .cot-prod b { font-size: 1.3rem; }
+  body.cot .cot-vistas button { min-height: 38px; font-size: var(--t-xs); }
+  body.cot .cot-hud-inf { padding: 6px 14px 6px 6px; border-radius: 16px; }
+  body.cot .cot-resumen div { padding: 0 8px; }
+  body.cot .cot-resumen b { font-size: var(--t-xs); }
+}
+@media (max-width: 420px) {
+  body.cot .cot-contenido { padding: 20px 16px 26px; }
+  body.cot .cot-equipo dl { grid-template-columns: 1fr 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.cot .cot-icono-btn, body.cot .cot-volver, body.cot .cot-vistas button, body.cot .cot-play, body.cot input[type=range]::-webkit-slider-thumb { transition: none; }
+}
+
+/* ---------- Ajustes tras revisión v3 ---------- */
+/* La línea de avance pasa detrás de las etiquetas: se tapa con el color del riel */
+@media (min-width: 901px) {
+  body.cot .cot-paso .cp-t { padding: 1px 4px; border-radius: 6px; background: var(--c-fondo-alt); }
+  [data-tema="oscuro"] body.cot .cot-paso .cp-t { background: #0E1628; }
+}
+/* Resumen: columnas según lo que mide cada dato, sin cortar «kWh/día» */
+body.cot .cot-resumen { grid-template-columns: minmax(0,1.25fr) minmax(0,1.1fr) minmax(0,1.1fr) minmax(0,.85fr); }
+body.cot .cot-resumen div { padding: 0 10px; }
+/* La pista «Toca un aparato…» queda arriba de la barra de hora, sin encimarse */
+body.cot .cot-pista { bottom: 104px; }
+@media (max-width: 900px) { body.cot .cot-pista { bottom: 94px; } }
