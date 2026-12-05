@@ -17,6 +17,9 @@ window.SV_DATOS = {
     growatt: 'Growatt, ficha técnica MIN 7000~10000TL-X2: 600 V máx., ventana MPPT 60–550 V, 3 MPPT, 16 A por MPPT (24 A de cortocircuito), sin entrada de baterías (consultada el 4 dic 2026)',
     leapton: 'SYSCOM, ficha del módulo Leapton LP210*210M66NB730W: Voc 49.4 V, Isc 18.74 A, Vmp 41.4 V, Imp 17.63 A, 2384 × 1303 × 33 mm (consultada el 4 dic 2026)',
     epcom: 'SYSCOM, ficha de la batería Epcom Power Line RES39220K: 20.07 kWh, 51.2 V, 392 Ah, hasta 6 en paralelo, 6000 ciclos al 90 % (consultada el 4 dic 2026)',
+    tecnolite60: 'Tecnolite PAN-LEDZ/002/CCT, panel LED de 60 × 60 cm: 40 W (ficha del producto, consultada el 4 dic 2026)',
+    lgpaquete: 'LG HVAC México, unidad paquete inverter (folleto 2026): 36,000 BTU/h con 2.8 kW de potencia de entrada nominal en enfriamiento (consultado el 4 dic 2026)',
+    laptop: 'Repsol, consumo de una computadora portátil: cerca de 60 W (referencia típica, consultada el 4 dic 2026)',
     tecnolite: 'Tecnolite T8-LED120/18W/40, ficha técnica: tubo LED T8 de 18 W y 120 cm (consultado el 1 dic 2026). Cada luminaria del dibujo lleva 2 tubos'
   },
 
@@ -108,6 +111,18 @@ window.SV_DATOS = {
      CFE o de la ficha del fabricante (campo f) y las horas de uso son un supuesto «Por confirmar». */
   edificios: {
     casa:    { nombre: 'Casa', tu: 'tu casa', la: 'la casa', horas: 'cfe' },
+    aula: {
+      nombre: 'Aula', tu: 'tu aula', la: 'el aula', horas: 'supuesto',
+      nd: 'Panel de control con botones y bocinas: consumo no disponible, no se suma.',
+      cuartos: [{ id: 'clima', nombre: 'Aire acondicionado' }, { id: 'salon', nombre: 'Iluminación y proyección' }, { id: 'profesor', nombre: 'Escritorio del profesor' }],
+      aparatos: [
+        { id: 'aire',   cuarto: 'clima',    ico: 'mini',  f: 'lgpaquete',   nombre: 'Aire acondicionado por ductos (36,000 BTU/h)', W: 2800, h: 14, n: 1, on: true },
+        { id: 'lum',    cuarto: 'salon',    ico: 'lum',   f: 'tecnolite60', nombre: 'Lámparas LED cuadradas de 60 × 60 cm',        W: 40,   h: 8,  n: 3, on: false },
+        { id: 'proy',   cuarto: 'salon',    ico: 'proy',  f: 'epson',       nombre: 'Proyectores (frente y fondo)',                W: 345,  h: 4,  n: 2, on: false },
+        { id: 'laptop', cuarto: 'profesor', ico: 'compu', f: 'laptop',      nombre: 'Laptop del profesor',                         W: 60,   h: 8,  n: 1, on: false }
+      ],
+      luces: ['lum']
+    },
     escuela: {
       nombre: 'Escuela', tu: 'tu escuela', la: 'la escuela', horas: 'supuesto',
       cuartos: [

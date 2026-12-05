@@ -557,3 +557,7 @@ body.cot .cot-pista { bottom: 104px; }
 .cot-pdf svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .cot-pdf-nota { margin: 8px 0 0; text-align: center; }
 .cot-equipo dd a { color: var(--c-acento); font-weight: 600; }
+/* cinco tipos de edificio */
+.cot-edif { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.ce-op { padding: 9px 2px 8px; font-size: .74rem; }
+.ce-ico { width: 30px; height: 30px; }

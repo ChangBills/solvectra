@@ -137,8 +137,8 @@
       ${R.auto ? `<tbody class="rp-grupo"><tr class="rp-g-cab"><th colspan="4">Auto eléctrico (${R.auto.cargas} cargas por semana)</th><th>${f2.format(R.auto.kWh_dia)}</th></tr></tbody>` : ''}
       <tfoot><tr><td colspan="4">Total por día</td><td>${f2.format(cs.eDia)}</td></tr></tfoot>
     </table>
-    <p class="rp-nota">${sello('oficial', 'Dato oficial')} Potencias: ${fuentesUsadas.map((k) => (k === 'cfe' ? 'tabla de consumos de la CFE' : k === 'epson' ? 'ficha del proyector Epson PowerLite E20' : k === 'hp' ? 'ficha de la impresora HP LaserJet Pro M404dn' : k === 'imbera' ? 'ficha del refrigerador Imbera VR17' : k === 'tecnolite' ? 'ficha del tubo LED Tecnolite de 18 W' : k)).join(', ')}.
-    ${supuesto ? `${sello('confirmar', 'Por confirmar')} Horas de uso y cantidades: caso de estudio típico de ${esc(lugar)}.` : `${sello('oficial', 'Dato oficial')} Horas de uso iniciales de la misma tabla de la CFE.`} Energía = cantidad × potencia × horas.</p>
+    <p class="rp-nota">${sello('oficial', 'Dato oficial')} Potencias: ${fuentesUsadas.map((k) => (k === 'cfe' ? 'tabla de consumos de la CFE' : k === 'epson' ? 'ficha del proyector Epson PowerLite E20' : k === 'hp' ? 'ficha de la impresora HP LaserJet Pro M404dn' : k === 'imbera' ? 'ficha del refrigerador Imbera VR17' : k === 'tecnolite' ? 'ficha del tubo LED Tecnolite de 18 W' : k === 'tecnolite60' ? 'ficha del panel LED Tecnolite de 60 × 60 cm' : k === 'lgpaquete' ? 'folleto de la unidad paquete inverter LG de 36,000 BTU/h' : k === 'laptop' ? 'referencia típica de consumo de una laptop' : k)).join(', ')}.
+    ${supuesto ? `${sello('confirmar', 'Por confirmar')} Horas de uso y cantidades: caso de estudio típico de ${esc(lugar)}.` : `${sello('oficial', 'Dato oficial')} Horas de uso iniciales de la misma tabla de la CFE.`} Energía = cantidad × potencia × horas.${R.edificio.nd ? ` ${sello('nd', 'Dato no disponible')} ${esc(R.edificio.nd)}` : ''}</p>
   </section>`;
 
   /* ---------- 3. Sistema recomendado ---------- */

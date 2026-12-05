@@ -667,6 +667,64 @@
   }
   function silla(x, z, r, m) { const g = new T.Group(); caja(0.42, 0.05, 0.42, m, 0, 0.46, 0, g); caja(0.42, 0.42, 0.05, m, 0, 0.68, 0.2, g); caja(0.05, 0.44, 0.05, mat(COL.gris), 0, 0.22, 0, g); g.position.set(x, 0.14, z); g.rotation.y = r || 0; casa.add(g); }
 
+
+  /* ---------------- Aula: un salón con aire por ductos, dos proyectores y tres lámparas cuadradas ---------------- */
+  function construyeAula() {
+    const H = 3.0;
+    const { mM } = muros({
+      x0: -5.5, x1: 5.5, z0: -4, z1: 4, H, muro: 0xEEF1F5, zoc: 0x0F4DBC,
+      pisos: [[-5.5, -4, 5.5, 4, 0xE6EBF1]],
+      puertas: [[4.2, 4, 's']], ventanas: [[-3.6, 4, 's'], [-0.8, 4, 's'], [0, -1.6, 'o'], [0, 1.6, 'o']]
+    });
+    caja(12.4, 0.12, 2.2, mat(COL.banqueta), 0, 0.06, 5.6, casa);
+    cuartoElectrico(5.5, 9.5, -4, -0.6, mM);
+    const mMesa = mat(0xF4F6F8, { roughness: 0.5 }), mG = mat(COL.gris), mSilla = mat(0x2F80ED, { roughness: 0.6 }), mMad = mat(0xB98B62);
+    /* mesas en filas mirando al frente (norte) */
+    [-3.0, -1.0, 1.0, 3.0].forEach((x) => [-1.3, 0.25, 1.8].forEach((z) => {
+      caja(1.5, 0.05, 0.55, mMesa, x, 0.78, z, casa); caja(0.05, 0.62, 0.5, mG, x - 0.7, 0.47, z, casa); caja(0.05, 0.62, 0.5, mG, x + 0.7, 0.47, z, casa);
+      silla(x - 0.38, z + 0.55, 0, mSilla); silla(x + 0.38, z + 0.55, 0, mSilla);
+    }));
+    /* pizarrón al frente y escritorio del profesor */
+    caja(4.0, 1.35, 0.06, mat(0xC9D3DE), 0, 1.65, -3.86, casa);
+    caja(1.6, 0.75, 0.7, mMad, -3.6, 0.52, -2.7, casa); silla(-3.6, -3.25, Math.PI, mat(0x2B2F36));
+    /* bocinas en el muro del frente (sin dato de consumo) */
+    [-2.4, 2.4].forEach((x) => { caja(0.26, 0.4, 0.2, mat(COL.negro, { roughness: 0.4 }), x, 2.45, -3.8, casa); cilindro(0.07, 0.02, mat(0x5B6472), x, 2.4, -3.69, casa).rotation.x = Math.PI / 2; });
+    /* proyectores: uno hacia el pizarrón (frente) y otro hacia la pantalla del fondo */
+    const p1 = proyector([0, 2.72, -0.6], Math.PI, { p: [0, 1.65, -3.82], w: 3.4, h: 1.15 });
+    caja(2.8, 1.25, 0.04, mat(0xDDE3EA), 1.6, 1.75, 3.88, casa);
+    const p2 = proyector([1.6, 2.72, 1.2], 0, { p: [1.6, 1.75, 3.85], w: 2.6, h: 1.1, rot: Math.PI });
+    const gp = new T.Group(); gp.add(p1.g); gp.add(p2.g); pon3('proy', { g: gp, brillos: [...p1.brillos, ...p2.brillos] });
+    /* tres lámparas cuadradas de 60 × 60 cm en el techo */
+    { const g = new T.Group(), luz = matBrillo(0xFFF4D1), marco = mat(0xE9EDF2);
+      [[-3, 0.2], [0, 0.2], [3, 0.2]].forEach(([x, z]) => { caja(0.66, 0.05, 0.66, marco, x, H - 0.06, z, g); caja(0.58, 0.02, 0.58, luz, x, H - 0.09, z, g); });
+      pon3('lum', { g, brillos: [luz] }); }
+    /* laptop del profesor y panel de control con botones iluminados */
+    { const g = new T.Group(), pant = matBrillo(0x2F80ED), boton = matBrillo(0xFFC22E);
+      caja(0.36, 0.02, 0.25, mat(0x5B6472), -3.85, 0.91, -2.65, g);
+      const tapa = caja(0.36, 0.24, 0.015, mat(0x2B2F36), -3.85, 1.03, -2.79, g); tapa.rotation.x = -0.25;
+      const scr = caja(0.32, 0.2, 0.005, pant, -3.85, 1.03, -2.78, g); scr.rotation.x = -0.25;
+      caja(0.34, 0.08, 0.22, mat(0xE9EDF2), -3.2, 0.94, -2.6, g);
+      [-0.1, 0, 0.1].forEach((dx) => caja(0.06, 0.02, 0.06, boton, -3.2 + dx, 0.99, -2.6, g));
+      pon3('laptop', { g, brillos: [pant, boton] }); }
+    /* aire por ductos: rejillas en el techo, ducto por el muro oeste y unidad paquete afuera */
+    { const g = new T.Group(), rej = matBrillo(0x8EC5FF), mR = mat(0xDDE2E8), gira = [];
+      [[-3, -2], [3, -2], [-3, 2.4], [3, 2.4]].forEach(([x, z]) => { caja(0.55, 0.04, 0.55, mR, x, H - 0.06, z, g); for (let k = -1; k <= 1; k++) caja(0.42, 0.015, 0.05, rej, x, H - 0.09, z + k * 0.13, g); });
+      caja(1.6, 0.4, 0.5, mat(0xB8C2CF, { roughness: 0.6 }), -6.2, 2.55, -1, g);
+      caja(1.3, 1.05, 1.5, mat(0xC9D0D9, { roughness: 0.5 }), -7.6, 0.66, -1, g);
+      caja(1.3, 0.08, 1.5, mat(0x9AA6B5), -7.6, 0.08, -1, g);
+      cilindro(0.48, 0.06, mat(0x2B2F36), -7.6, 1.2, -1, g, 20);
+      const aspa = new T.Group(); for (let i = 0; i < 3; i++) { const piv = new T.Group(); piv.rotation.y = (i * 2 * Math.PI) / 3; piv.add(caja(0.42, 0.02, 0.12, mat(0x8A96A6), 0.22, 0, 0, null)); aspa.add(piv); }
+      aspa.position.set(-7.6, 1.25, -1); g.add(aspa); gira.push({ o: aspa, eje: 'y' });
+      pon3('aire', { g, brillos: [rej], gira }); }
+    /* exterior */
+    const ent = new T.Group(); casa.add(ent);
+    estacionamiento(ent, 6, 12.4, 1, 9.4, [[8.2, 3, 8.6], [10.8, 3, 8.6]]);
+    calle(ent, 14.2, -4);
+    caja(34, 0.9, 0.8, mat(0x2E8B3E, { roughness: 0.9 }), 0, 0.45, -9.5, ent);
+    arbustos(ent, [-4.6, -2.4, 1.2], 7.2);
+    [[-10.5, -3, 1.2], [-11, 6, 1.1], [-4, -8, 1.25], [5, -8, 1.1], [14.5, -4, 1.2], [15, 5.5, 1.05], [-13, 11, 1.0]].forEach(([x, z, k]) => arbol(x, z, k, ent));
+  }
+
   /* ---------------- Escuela: cuatro aulas en fila, pasillo techado, cancha y cooperativa ---------------- */
   function construyeEscuela() {
     const H = 3.2;
@@ -925,6 +983,17 @@
       etiquetas: [['Sala', [-3.5, 1.4, 2.6], 'interior'], ['Cocina', [3.5, 1.9, 2.6], 'interior'], ['Recámara', [-3.5, 1.6, -2.4], 'interior'], ['Lavado', [3.5, 1.6, -2.4], 'interior'],
         ['Inversor', [8.3, 2.4, -0.7], 'siempre'], ['Baterías', [10.3, 1.6, -0.6], 'bat'], ['Cargador', [11.2, 1.9, 3.6], 'auto']],
       vistas: VISTAS_CASA
+    },
+    aula: {
+      construye: construyeAula,
+      techo: techoPlano({ x0: -5.5, x1: 5.5, z0: -4, z1: 4, H: 3.0 }),
+      luces: ['lum'], luz: { p: [0, 2.5, 0], d: 12 }, luzFocos: 1.1, sombra: 20, rosa: 1,
+      equipo: { inv: { p: [6.0, 1.75, -3.78], dx: 0.62 }, bat: { p: [7.7, 0.66, -3.7], dx: 0.62 }, carg: { p: [7.0, 1.2, 2.4], rot: Math.PI / 2, poste: true }, auto: { p: [9.5, 0.1, 5.6] } },
+      flujo: [[0, 4.4, 0], [4.5, 4.0, -2], [6.3, 2.6, -3.6], [6.3, 1.8, -3.6], [8.0, 1.2, -3.6], [6.3, 1.2, -3.6], [5.6, 1.2, -3.2], [3.5, 1.2, -2]],
+      etiquetas: [['Aula', [0, 1.9, 0.9], 'interior'], ['Aire acondicionado', [-7.6, 2.1, -1], 'interior'],
+        ['Inversor', [6.5, 2.4, -3.6], 'siempre'], ['Baterías', [8.3, 1.6, -3.6], 'bat'], ['Cargador', [7.0, 1.9, 2.4], 'auto']],
+      vistas: { general: { pos: [19, 13, 24], mira: [0, 1.5, 0.5] }, interior: { pos: [0.5, 19, 11.5], mira: [0, 0, 0.4] }, techo: { pos: [-8, 12, 17], mira: [0, 3.2, 0] },
+        cochera: { pos: [12, 4.4, 6.5], mira: [7.2, 1.3, -3] }, sol: { pos: [30, 20, 34], mira: [0, 4, 0] }, auto: { pos: [16, 4.2, 13], mira: [9.5, 0.9, 5.6] } }
     },
     escuela: {
       construye: construyeEscuela,

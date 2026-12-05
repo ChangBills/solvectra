@@ -95,10 +95,14 @@
     cocineta: '<path d="M6 3v8a2 2 0 0 0 4 0V3M8 3v18M17 3c-2 0-3 3-3 6s1 4 3 4v8"/>',
     venta: '<path d="M3 9l2-5h14l2 5"/><path d="M4 9v11h16V9M3 9h18M9 20v-6h6v6"/>',
     caja: '<rect x="3" y="10" width="18" height="10" rx="2"/><path d="M7 10V5h8v5M7 14h4M15 14h2"/>',
+    clima: '<path d="M12 3v18M5 7l14 10M19 7 5 17"/>',
+    salon: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3Z"/>',
+    profesor: '<rect x="4" y="5" width="16" height="10" rx="1"/><path d="M2 19h20"/>',
     bodega: '<path d="M3 9l9-5 9 5v11H3Z"/><path d="M8 20v-6h8v6M8 17h8"/>'
   };
   const ICO_EDIF = {
     casa: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10M10 20v-6h4v6"/>',
+    aula: '<rect x="3" y="4" width="18" height="11" rx="1"/><path d="M8 20l2-5M16 20l-2-5M7 8h6M7 11h9"/>',
     escuela: '<path d="M2 10l10-6 10 6-10 6Z"/><path d="M6 12v5c3 2 9 2 12 0v-5M22 10v6"/>',
     oficina: '<rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2M11 21v-3h2v3"/>',
     tienda: '<path d="M3 9l2-5h14l2 5"/><path d="M4 9v11h16V9M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M9 20v-6h6v6"/>'
@@ -161,13 +165,18 @@
     const usados = [...new Set(S.aparatos.map((a) => a.f || 'cfe'))];
     $('fuente-consumo').innerHTML = e.horas === 'cfe'
       ? '<p><span class="sello oficial">Dato oficial</span> Potencias y horas iniciales: tabla de consumos de la CFE (reproducida por Conermex), consultada el 24 nov 2026.</p>'
-      : `<p><span class="sello oficial">Dato oficial</span> Potencias: ${usados.map((k) => (k === 'cfe' ? 'tabla de consumos de la CFE (reproducida por Conermex), consultada el 24 nov 2026' : D.fuentes[k])).join('. ')}.</p><p><span class="sello confirmar">Por confirmar</span> Horas de uso y cantidades: supuesto típico de ${e.la}; cámbialas por las reales.</p>`;
+      : `<p><span class="sello oficial">Dato oficial</span> Potencias: ${usados.map((k) => (k === 'cfe' ? 'tabla de consumos de la CFE (reproducida por Conermex), consultada el 24 nov 2026' : D.fuentes[k])).join('. ')}.</p><p><span class="sello confirmar">Por confirmar</span> Horas de uso y cantidades: supuesto típico de ${e.la}; cámbialas por las reales.</p>${e.nd ? `<p><span class="sello nd">Dato no disponible</span> ${e.nd}</p>` : ''}`;
     selEd.querySelectorAll('.ce-op').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ed === S.edificio)));
   }
   selEd.addEventListener('click', (ev) => {
     const b = ev.target.closest('.ce-op'); if (!b || b.dataset.ed === S.edificio) return;
     S.edificio = b.dataset.ed; S.aparatos = copiaAparatos(S.edificio); S.N = null; S.Ns = null;
-    if (hay3D) { casa.setEdificio(S.edificio); cap = casa.capacidad(); S.aparatos.forEach((a) => casa.setAparato(a.id, a.on)); }
+    /* punto de partida congruente: inversores suficientes para la demanda y, fuera de la casa del Excel, sin baterías
+       (el inversor de red del catálogo no tiene entrada de baterías) */
+    const dem = S.aparatos.filter((a) => a.on).reduce((t, a) => t + a.n * a.W, 0) / 1000;
+    S.inv = Math.min(3, Math.max(1, Math.ceil(dem / CAT.inversor.potencia_kW - 1e-9)));
+    S.bat = S.edificio === 'casa' ? 1 : 0;
+    if (hay3D) { casa.setInversores(S.inv); casa.setBaterias(S.bat); casa.setEdificio(S.edificio); cap = casa.capacidad(); S.aparatos.forEach((a) => casa.setAparato(a.id, a.on)); }
     pintaLista(); textosEdificio(); $('cot-pista').classList.remove('oculta');
     calcula();
     if (hay3D) { setInterior(S.paso === 'consumo'); casa.vista(VISTA_PASO[S.paso] || 'general'); }
@@ -373,7 +382,7 @@
     const E = ED[S.edificio];
     ultimo.rep = {
       v: 1, fecha: new Date().toISOString(),
-      edificio: { tipo: S.edificio, nombre: E.nombre, tu: E.tu, la: E.la, horas: E.horas },
+      edificio: { tipo: S.edificio, nombre: E.nombre, tu: E.tu, la: E.la, horas: E.horas, nd: E.nd || '' },
       cuartos: cuartos().map((cu) => ({ nombre: cu.nombre, aparatos: S.aparatos.filter((a) => a.cuarto === cu.id).map((a) => ({ nombre: a.nombre, n: a.n, W: a.W, h: a.h, on: a.on, f: a.f || 'cfe', kWh: a.on ? (a.n * a.W * a.h) / 1000 : 0 })) })),
       consumo: { kWh_dia: c.kWh_dia, kWh_mes: c.kWh_mes, demanda_kW: c.demanda_kW, eDia, demTot: c.demanda_kW + (S.auto ? CAT.cargador.potencia_kW : 0) },
       auto: S.auto ? { cargas: S.cargas, kWh_dia: ev.kWh_dia, t_h: ev.t_h, costo_carga: ev.costo_carga } : null,
