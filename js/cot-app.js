@@ -42,17 +42,20 @@
   /* ---------- Tarjetas de equipo (catálogo) ---------- */
   function tarjetaEquipo(el, eq, filas) {
     const pend = '<span class="sello confirmar">Por confirmar</span>';
+    const prov = eq.proveedor ? `${eq.proveedor} · <a href="${eq.enlace}" target="_blank" rel="noopener">ver producto</a>${eq.ficha && eq.ficha !== eq.enlace ? ` · <a href="${eq.ficha}" target="_blank" rel="noopener">ficha</a>` : ''}<small>Consultado el ${eq.fecha}</small>` : pend;
+    const sello = eq.precio_fuente === 'proveedor' ? '<span class="sello oficial">Precio del proveedor</span>' : '<span class="sello excel-sello">Precio del Excel</span>';
     el.innerHTML = `
-      <div class="ce-cab"><div><span class="ce-marca">${eq.marca}</span><b>${eq.modelo}</b></div><span class="sello excel-sello">Excel del proyecto</span></div>
+      <div class="ce-cab"><div><span class="ce-marca">${eq.marca}</span><b>${eq.modelo}</b></div>${sello}</div>
       <dl>${filas.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}
         <div><dt>Precio</dt><dd>${mxn2.format(eq.precio)}${eq.precio_nota ? `<small>${eq.precio_nota}</small>` : ''}</dd></div>
-        <div><dt>Proveedor · enlace · fecha</dt><dd>${pend}</dd></div>
+        <div><dt>Proveedor · enlace · fecha</dt><dd>${prov}</dd></div>
       </dl>
       ${eq.no_disponible && eq.no_disponible.length ? `<p class="ce-nd"><span class="sello nd">Dato no disponible</span> ${eq.no_disponible.join(' · ')}</p>` : ''}`;
   }
-  tarjetaEquipo($('eq-panel'), CAT.panel, [['Potencia', `${CAT.panel.potencia_W} W`], ['Voltaje nominal', `${CAT.panel.tension_V} V`]]);
-  tarjetaEquipo($('eq-inversor'), CAT.inversor, [['Potencia', `${CAT.inversor.potencia_kW} kW`], ['Voltaje nominal', `${CAT.inversor.tension_V} V`]]);
-  tarjetaEquipo($('eq-bateria'), CAT.bateria, [['Energía', `${CAT.bateria.energia_kWh} kWh`], ['Voltaje nominal', `${CAT.bateria.tension_V} V`]]);
+  const P = CAT.panel, I = CAT.inversor, B = CAT.bateria;
+  tarjetaEquipo($('eq-panel'), P, [['Potencia', `${P.potencia_W} W`], ['Operación (Vmp · Imp)', `${P.vmp_V} V · ${P.imp_A} A`], ['Circuito abierto · corto (Voc · Isc)', `${P.voc_V} V · ${P.isc_A} A`], ['Medidas', P.medidas]]);
+  tarjetaEquipo($('eq-inversor'), I, [['Potencia', `${I.potencia_kW} kW · ${I.salida}`], ['Ventana MPPT · máximo', `${I.mppt_min_V}–${I.mppt_max_V} V · ${I.vmax_V} V`], ['Entradas', `${I.n_mppt} MPPT de ${I.imax_mppt_A} A (Isc ${I.isc_mppt_A} A)`], ['Baterías', 'No tiene entrada (inversor de red)']]);
+  tarjetaEquipo($('eq-bateria'), B, [['Energía', `${B.energia_kWh} kWh (ficha: ${B.energia_ficha_kWh} kWh)`], ['Voltaje · capacidad', `${B.tension_V} V · ${B.ah} Ah`], ['En paralelo', `hasta ${B.max_paralelo} baterías`], ['Vida útil', B.ciclos]]);
   tarjetaEquipo($('eq-auto'), CAT.cargador, [['Potencia', `${CAT.cargador.potencia_kW} kW`], ['Voltaje', `${CAT.cargador.tension_V} V`], ['Auto de referencia', `${CAT.auto.marca} ${CAT.auto.modelo} · ${CAT.auto.bateria_kWh} kWh`]]);
 
   /* ---------- Lista de aparatos ---------- */
@@ -278,12 +281,10 @@
     if (hay3D) cap = casa.capacidad();
     if (S.N === null) { S.N = Math.min(cap.total, Math.max(1, pn.sugeridos)); if (hay3D) casa.setPaneles(S.N); }
     S.N = Math.min(cap.total, Math.max(1, S.N));
-    const ar0 = K.arreglo(S.N, 1, CAT.panel.tension_V, CAT.inversor.tension_V);
-    /* paneles por cadena iniciales: el divisor de N más grande que no pase de lo que se acerca a la tensión del inversor,
-       para que todas las cadenas queden iguales */
-    if (!S.Ns) { let d = 1; for (let k = 1; k <= Math.min(S.N, ar0.ns_cerca); k++) if (S.N % k === 0) d = k; S.Ns = d; }
+    if (!S.Ns) S.Ns = K.nsInicial(S.N, P, I, S.inv);
     S.Ns = Math.min(S.Ns, S.N);
-    const ar = K.arreglo(S.N, S.Ns, CAT.panel.tension_V, CAT.inversor.tension_V);
+    const ar = K.arreglo(S.N, S.Ns, P, I, S.inv);
+    const bc = K.banco(S.bat, B);
     const gen = K.generacion(S.N, CAT.panel.potencia_W, hspEf, S.pr);
     const inv = K.inversor(S.N, CAT.panel.potencia_W, CAT.inversor.potencia_kW, S.inv, c.demanda_kW + (S.auto ? CAT.cargador.potencia_kW : 0));
     const bt = K.baterias(S.bat, CAT.bateria.energia_kWh, S.dod, eDia);
@@ -296,6 +297,7 @@
     const pr = K.presupuesto(lineas, SUP.instalacion.v, SUP.iva.v);
     const rt = K.retorno(pr.total, gen, eDia, S.tarifa, SUP.vida.v);
     ultimo = { sug: pn.sugeridos, rt, pr };
+    const kWhAnio = rt.cubierto_kWh_dia * 365;
 
     /* 1. consumo */
     S.aparatos.forEach((a, i) => { const o = lista.querySelector(`.ca-fila[data-i="${i}"] .ca-e`); if (o) o.textContent = a.on ? `${f2.format((a.n * a.W * a.h) / 1000)} kWh/día` : 'Apagado'; });
@@ -323,13 +325,17 @@
     pon('o-ns', String(ar.Ns));
     $('o-arreglo').innerHTML = Array.from({ length: ar.Np }, (_, r) => {
       const enEsta = Math.min(ar.Ns, S.N - r * ar.Ns);
-      return `<div class="ar-cadena"><span class="ar-k">Cadena ${r + 1}</span>${Array.from({ length: ar.Ns }, (_, k) => `<i class="${k < enEsta ? '' : 'falta'}"></i>`).join('')}<span class="ar-v">${f1.format(enEsta * CAT.panel.tension_V)} V</span></div>`;
+      return `<div class="ar-cadena"><span class="ar-k">Cadena ${r + 1}</span>${Array.from({ length: ar.Ns }, (_, k) => `<i class="${k < enEsta ? '' : 'falta'}"></i>`).join('')}<span class="ar-v">${f1.format(enEsta * P.vmp_V)} V</span></div>`;
     }).join('');
     const chk = (ok, txt, nivel) => `<li class="${ok ? 'ok' : nivel || 'mal'}">${txt}</li>`;
+    pon('o-vcad', `${f1.format(ar.Vmp_cadena)} V`); pon('o-iarr', `${f2.format(ar.I_arreglo)} A`);
     $('chk-arreglo').innerHTML = [
       chk(ar.completo, ar.completo ? `${ar.Np} cadena${ar.Np > 1 ? 's' : ''} de ${ar.Ns}: todas iguales.` : `Las cadenas quedan desiguales (${S.N} no se divide entre ${ar.Ns}). Ajusta paneles o paneles por cadena.`, 'aviso'),
-      chk(Math.abs(ar.relacion - 1) <= 0.1, `Voltaje de cadena ${f1.format(ar.V_cadena)} V frente a ${CAT.inversor.tension_V} V nominales del inversor (${f0.format(ar.relacion * 100)} %). Con ${ar.ns_cerca} en serie te acercas más.`, 'aviso'),
-      `<li class="nd">Ventana MPPT, Voc e Isc: dato no disponible. Con la ficha técnica se verifica que el arreglo no exceda los límites del inversor.</li>`
+      chk(ar.okVmax, `Voltaje máximo de cadena (Voc): ${f1.format(ar.Voc_cadena)} V ${ar.okVmax ? '≤' : '>'} ${I.vmax_V} V del inversor.${ar.okVmax ? '' : ` Usa como máximo ${ar.nsMax} paneles por cadena.`}`),
+      chk(ar.okMppt, `Voltaje de operación (Vmp): ${f1.format(ar.Vmp_cadena)} V ${ar.okMppt ? 'dentro de' : 'fuera de'} la ventana MPPT de ${I.mppt_min_V}–${I.mppt_max_V} V.`),
+      chk(ar.okEntradas, ar.okEntradas ? `${ar.Np} cadena${ar.Np > 1 ? 's' : ''} para ${ar.entradas} entradas MPPT del inversor.` : `${ar.Np} cadenas y solo hay ${ar.entradas} entradas MPPT: pon más paneles por cadena o agrega un inversor.`),
+      chk(ar.okImp, `Corriente de cada cadena: ${P.imp_A} A frente a ${I.imax_mppt_A} A por entrada. ${ar.okImp ? '' : `A pleno sol el inversor aprovecha hasta ${I.imax_mppt_A} A (recorte de hasta ${f0.format(ar.recorteI * 100)} % en esas horas).`}`, 'aviso'),
+      chk(ar.okIsc, `Corriente de cortocircuito: ${P.isc_A} A ${ar.okIsc ? '≤' : '>'} ${I.isc_mppt_A} A que soporta cada entrada.`)
     ].join('');
     /* 4. inversor */
     pon('o-inv', String(S.inv)); pon('o-pinv', `${f0.format(inv.pInv_kW)} kW`); pon('o-cdca', f2.format(inv.cdca));
@@ -337,10 +343,17 @@
     $('chk-inv').innerHTML = [
       chk(inv.cubreDemanda, inv.cubreDemanda ? `Cubre la demanda si todo se enciende a la vez (${f2.format(demTot)} kW).` : `No cubre la demanda simultánea de ${f2.format(demTot)} kW: agrega un inversor o reduce cargas al mismo tiempo.`),
       chk(inv.cdca <= 1, inv.cdca <= 1 ? `Los paneles (${f2.format(inv.pInst_kW)} kW) no superan la potencia del inversor.` : `Los paneles (${f2.format(inv.pInst_kW)} kW) superan al inversor: en las horas de más sol se recorta la potencia.`, 'aviso'),
-      `<li class="nd">Tensión máxima de entrada y corriente por MPPT: dato no disponible.</li>`
+      chk(ar.okVmax && ar.okMppt && ar.okEntradas && ar.okIsc, ar.okVmax && ar.okMppt && ar.okEntradas && ar.okIsc ? `Compatible con el arreglo: voltajes, entradas y corriente de cortocircuito dentro de la ficha.` : `Revisa el arreglo en el paso de paneles: algún límite de la ficha no se cumple.`),
+      chk(ar.okImp, `Corriente por entrada: ${P.imp_A} A del panel frente a ${I.imax_mppt_A} A del inversor.`, 'aviso'),
+      chk(!S.bat || I.acepta_bateria, S.bat ? `Este inversor es de interconexión a red y su ficha no tiene entrada de baterías: para usarlas se necesita un inversor híbrido o un cargador de baterías (no incluido).` : `Sin baterías: el inversor de red es suficiente.`, 'aviso')
     ].join('');
     /* 5. baterías */
     pon('o-bat', String(S.bat)); pon('o-butil', `${f1.format(bt.util_kWh)} kWh`);
+    $('chk-bat').innerHTML = S.bat ? [
+      chk(true, `Banco: ${bc.enParalelo ? `${bc.q} baterías en paralelo` : '1 batería'} · ${f1.format(bc.V)} V · ${f0.format(bc.Ah)} Ah · ${f0.format(bc.kWh)} kWh. En paralelo se conserva el voltaje y se suman los Ah.`),
+      chk(bc.ok, bc.ok ? `${bc.q} de máximo ${B.max_paralelo} en paralelo que permite su BMS.` : `Son más de ${B.max_paralelo} en paralelo: la ficha no lo permite.`),
+      chk(I.acepta_bateria, `El inversor ${I.marca} ${I.modelo} no tiene entrada de baterías: el banco necesita un inversor híbrido de ${f1.format(bc.V)} V (no incluido en el presupuesto).`, 'aviso')
+    ].join('') : `<li class="nd">Sin baterías: el sistema entrega la energía solar directo a tus aparatos y a la red.</li>`;
     pon('o-bhoras', S.bat ? `${f1.format(bt.horas)} h` : 'Sin baterías');
     /* 6. auto */
     pon('o-cargas', String(S.cargas)); $('i-cargas').disabled = !S.auto;
@@ -355,6 +368,25 @@
         <tr><td>IVA (16 %)</td><td></td><td>${mxn.format(pr.ivaMonto)}</td></tr></tbody>
       <tfoot><tr><td>Total</td><td></td><td>${mxn.format(pr.total)}</td></tr></tfoot>`;
     pon('o-ahorro', rt.ahorro_anual > 0 ? mxn.format(rt.ahorro_anual) : '—');
+    pon('o-ahkwh', `${f0.format(kWhAnio)} kWh`);
+    /* foto de los resultados para el reporte PDF: los mismos números que se ven en pantalla */
+    const E = ED[S.edificio];
+    ultimo.rep = {
+      v: 1, fecha: new Date().toISOString(),
+      edificio: { tipo: S.edificio, nombre: E.nombre, tu: E.tu, la: E.la, horas: E.horas },
+      cuartos: cuartos().map((cu) => ({ nombre: cu.nombre, aparatos: S.aparatos.filter((a) => a.cuarto === cu.id).map((a) => ({ nombre: a.nombre, n: a.n, W: a.W, h: a.h, on: a.on, f: a.f || 'cfe', kWh: a.on ? (a.n * a.W * a.h) / 1000 : 0 })) })),
+      consumo: { kWh_dia: c.kWh_dia, kWh_mes: c.kWh_mes, demanda_kW: c.demanda_kW, eDia, demTot: c.demanda_kW + (S.auto ? CAT.cargador.potencia_kW : 0) },
+      auto: S.auto ? { cargas: S.cargas, kWh_dia: ev.kWh_dia, t_h: ev.t_h, costo_carga: ev.costo_carga } : null,
+      sol: { hsp: S.hsp, F, hspEf, beta: S.beta, gamma: S.gamma, lat: S.lat, pr: S.pr },
+      paneles: { N: S.N, sugeridos: pn.sugeridos, pfv_kW: pn.pfv_kW, pInst_kW: inv.pInst_kW, gen, cob, cap: cap.total },
+      arreglo: ar,
+      inversor: { q: S.inv, pInv_kW: inv.pInv_kW, cdca: inv.cdca, cubreDemanda: inv.cubreDemanda },
+      baterias: { q: S.bat, dod: S.dod, util_kWh: bt.util_kWh, horas: bt.horas, banco: bc },
+      presupuesto: Object.assign({ lineas }, pr),
+      retorno: { ahorro_anual: rt.ahorro_anual, anios: fin(rt.anios) ? rt.anios : null, cubierto: rt.cubierto_kWh_dia, kWhAnio, flujo: rt.flujo, tarifa: S.tarifa, vida: SUP.vida.v },
+      supuestos: { instalacion: SUP.instalacion.v, iva: SUP.iva.v },
+      catalogo: CAT, fuentes: D.fuentes
+    };
     pon('o-retorno', fin(rt.anios) ? `${f1.format(rt.anios)} años` : '—');
     /* resumen y valores de los pasos */
     pon('r-consumo', `${f1.format(eDia)} kWh/día`); pon('r-paneles', `${S.N} · ${(inv.pInst_kW >= 10 ? f1 : f2).format(inv.pInst_kW)} kW`);
@@ -366,6 +398,14 @@
     if (S.paso === 'precio') grafica();
     guarda();
   }
+
+  /* ---------- Reporte PDF ---------- */
+  $('b-pdf').addEventListener('click', () => {
+    calcula();
+    try { localStorage.setItem('solvectra-reporte', JSON.stringify(ultimo.rep)); } catch (e) { /* sin almacenamiento: el reporte avisará */ }
+    const w = window.open('reporte.html', '_blank');
+    if (!w) location.href = 'reporte.html';
+  });
 
   /* ---------- Gráfica de retorno ---------- */
   let chart = null;

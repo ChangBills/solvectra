@@ -83,14 +83,29 @@
   function generacion(N, panelW, hspEf, pr) { return (N * panelW * hspEf * pr) / 1000; }
 
   /* ---------- 6. Arreglo serie / paralelo ----------
-     Cadena en serie: se suman los voltajes → V_cadena = Ns · V_panel
-     Cadenas en paralelo: se suman las corrientes; Np = ⌈N / Ns⌉
-     Con los datos disponibles solo se compara V_cadena con la tensión nominal del inversor. */
-  function arreglo(N, Ns, panelV, invV) {
+     En serie se suman los voltajes:     V_mp,cadena = Ns · Vmp     V_oc,cadena = Ns · Voc
+     En paralelo se suman las corrientes: I_arreglo = Np · Imp       Np = ⌈N / Ns⌉
+     Revisiones contra la ficha del inversor (una cadena por MPPT):
+       V_oc,cadena ≤ V_máx · V_mp,cadena dentro de la ventana MPPT · Np ≤ entradas · Imp ≤ I_máx por MPPT · Isc ≤ Isc por MPPT */
+  function arreglo(N, Ns, panel, inv, qInv) {
     Ns = Math.max(1, Math.min(N || 1, Ns));
     const Np = N > 0 ? Math.ceil(N / Ns) : 0;
-    const Vc = Ns * panelV;
-    return { Ns, Np, completo: N % Ns === 0, V_cadena: Vc, relacion: invV > 0 ? Vc / invV : 0, ns_cerca: Math.max(1, Math.round(invV / panelV)) };
+    const Vmp = Ns * panel.vmp_V, Voc = Ns * panel.voc_V, entradas = (qInv || 1) * inv.n_mppt * inv.cadenas_por_mppt;
+    return {
+      Ns, Np, completo: N % Ns === 0, Vmp_cadena: Vmp, Voc_cadena: Voc,
+      I_arreglo: Np * panel.imp_A, Isc_arreglo: Np * panel.isc_A, entradas,
+      okVmax: Voc <= inv.vmax_V, okMppt: Vmp >= inv.mppt_min_V && Vmp <= inv.mppt_max_V, okArranque: Vmp >= inv.arranque_V,
+      okEntradas: Np <= entradas, okImp: panel.imp_A <= inv.imax_mppt_A, okIsc: panel.isc_A <= inv.isc_mppt_A,
+      recorteI: Math.max(0, 1 - inv.imax_mppt_A / panel.imp_A), nsMax: Math.floor(inv.vmax_V / panel.voc_V)
+    };
+  }
+  /* Paneles por cadena iniciales: el menor Ns que deja Np ≤ entradas del inversor sin pasar el voltaje máximo,
+     prefiriendo un divisor de N para que todas las cadenas queden iguales */
+  function nsInicial(N, panel, inv, qInv) {
+    const entradas = (qInv || 1) * inv.n_mppt * inv.cadenas_por_mppt, nsMax = Math.max(1, Math.floor(inv.vmax_V / panel.voc_V));
+    const nsMin = Math.max(1, Math.ceil(N / entradas), Math.ceil(inv.arranque_V / panel.vmp_V));
+    for (let k = nsMin; k <= Math.min(N, nsMax); k++) if (N % k === 0) return k;
+    return Math.min(N, Math.max(1, Math.min(nsMin, nsMax)));
   }
 
   /* ---------- 7. Inversor ----------
@@ -103,10 +118,14 @@
 
   /* ---------- 8. Baterías ----------
      Energía útil:  E_útil = q · E_bat · DoD
-     Respaldo:      t = E_útil / (E_día / 24)  [h] con el consumo promedio por hora */
+     Respaldo:      t = E_útil / (E_día / 24)  [h] con el consumo promedio por hora
+     Banco: baterías iguales en paralelo → mismo voltaje (51.2 V), se suman los Ah: Ah_banco = q · Ah */
   function baterias(q, bat_kWh, dod, kWh_dia) {
     const util = q * bat_kWh * dod;
     return { util_kWh: util, horas: kWh_dia > 0 ? util / (kWh_dia / 24) : 0 };
+  }
+  function banco(q, bat) {
+    return { q, V: bat.tension_V, Ah: q * bat.ah, kWh: q * bat.energia_kWh, enParalelo: q > 1, ok: q <= bat.max_paralelo };
   }
 
   /* ---------- 9. Presupuesto y retorno (estructura del Excel) ----------
@@ -127,6 +146,6 @@
     return { cubierto_kWh_dia: cubierto, ahorro_anual: ahorro, anios: ahorro > 0 ? total / ahorro : Infinity, flujo };
   }
 
-  raiz.SVCalc = { consumo, auto, declinacion, sol, vectorSol, cosIncidencia, factorGeometrico, paneles, generacion, arreglo, inversor, baterias, presupuesto, retorno };
+  raiz.SVCalc = { consumo, auto, declinacion, sol, vectorSol, cosIncidencia, factorGeometrico, paneles, generacion, arreglo, nsInicial, inversor, baterias, banco, presupuesto, retorno };
   if (typeof module !== 'undefined') module.exports = raiz.SVCalc;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Propuesta técnico-comercial · Solvectra</title>
+  <meta name="description" content="Propuesta técnico-comercial de un sistema fotovoltaico generada por el cotizador de Solvectra.">
+  <meta name="theme-color" content="#0B2A5B">
+  <link rel="icon" href="assets/favicon-solvectra.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/reporte.css?v=20261204e">
+</head>
+<body>
+  <!-- Barra de acciones (no se imprime) -->
+  <div class="rp-barra" role="toolbar" aria-label="Acciones del reporte">
+    <a class="rp-volver" href="cotizador.html">← Volver al cotizador</a>
+    <span class="rp-ayuda">En el cuadro de impresión elige <b>Guardar como PDF</b> para descargarlo.</span>
+    <button type="button" class="rp-imprimir" id="rp-imprimir">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7Z"/></svg>
+      Imprimir o guardar PDF
+    </button>
+  </div>
+
+  <main id="reporte" class="rp-doc" aria-live="polite">
+    <p class="rp-cargando">Preparando la propuesta…</p>
+  </main>
+
+  <script src="js/vendor/chart.umd.min.js"></script>
+  <script src="js/reporte.js?v=20261204d"></script>
+</body>
+</html>

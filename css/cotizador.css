@@ -551,3 +551,9 @@ body.cot .cot-pista { bottom: 104px; }
 .ce-op:focus-visible { outline: 3px solid var(--amarillo); outline-offset: 2px; }
 .ca-n { font-weight: 500; color: var(--c-suave); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .ce-op, .ce-ico { transition: none; } }
+
+/* ---------- Botón del reporte PDF ---------- */
+.cot-pdf { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.cot-pdf svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.cot-pdf-nota { margin: 8px 0 0; text-align: center; }
+.cot-equipo dd a { color: var(--c-acento); font-weight: 600; }

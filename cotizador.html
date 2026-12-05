@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/solvectra.css?v=20261124">
-  <link rel="stylesheet" href="css/cotizador.css?v=20261201c">
+  <link rel="stylesheet" href="css/cotizador.css?v=20261204">
   <script>(function(){try{var t=localStorage.getItem("solvectra-tema");if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"oscuro":"claro";document.documentElement.dataset.tema=t;}catch(e){}})();</script>
 </head>
 <body class="cot">
@@ -119,6 +119,10 @@
           <div class="cot-paso-num"><button type="button" data-d="-1" data-c="ns" aria-label="Menos">−</button><output id="o-ns">—</output><button type="button" data-d="1" data-c="ns" aria-label="Más">+</button></div>
         </div>
         <div class="cot-arreglo" id="o-arreglo" aria-hidden="true"></div>
+        <div class="cot-kpis">
+          <div><span>Voltaje de operación por cadena</span><b id="o-vcad">—</b></div>
+          <div><span>Corriente del arreglo</span><b id="o-iarr">—</b></div>
+        </div>
         <ul class="cot-checks" id="chk-arreglo"></ul>
         <div class="cot-campo">
           <label for="i-pr">Rendimiento del sistema, PR <span class="sello confirmar">Por confirmar</span></label>
@@ -126,7 +130,8 @@
         </div>
         <details class="cot-formula"><summary>Fórmulas</summary>
           <p><span class="sello calculo">Cálculo</span> P<sub>FV</sub> = E<sub>día</sub> ÷ (HSP<sub>ef</sub> · PR) · N = ⌈P<sub>FV</sub> · 1000 ÷ P<sub>panel</sub>⌉ · E<sub>gen</sub> = N · P<sub>panel</sub> · HSP<sub>ef</sub> · PR.</p>
-          <p><span class="sello calculo">Cálculo</span> En serie se suman voltajes: V<sub>cadena</sub> = N<sub>s</sub> · V<sub>panel</sub>. En paralelo se suman corrientes: N<sub>p</sub> = ⌈N ÷ N<sub>s</sub>⌉.</p>
+          <p><span class="sello calculo">Cálculo</span> En serie se suman voltajes: V<sub>mp,cadena</sub> = N<sub>s</sub> · V<sub>mp</sub> y V<sub>oc,cadena</sub> = N<sub>s</sub> · V<sub>oc</sub>. En paralelo se suman corrientes: N<sub>p</sub> = ⌈N ÷ N<sub>s</sub>⌉ e I<sub>arreglo</sub> = N<sub>p</sub> · I<sub>mp</sub>.</p>
+          <p><span class="sello oficial">Dato oficial</span> Límites de la ficha del inversor: V<sub>oc,cadena</sub> ≤ 600 V, V<sub>mp,cadena</sub> entre 60 y 550 V, una cadena por cada una de sus 3 entradas MPPT, 16 A de operación y 24 A de cortocircuito por entrada. El Voc sube con el frío; sin el coeficiente de temperatura del panel conviene dejar margen bajo 600 V.</p>
         </details>
       </section>
 
@@ -144,7 +149,7 @@
         </div>
         <ul class="cot-checks" id="chk-inv"></ul>
         <details class="cot-formula"><summary>Fórmulas</summary>
-          <p><span class="sello calculo">Cálculo</span> Relación CD/CA = potencia de paneles ÷ potencia del inversor. Si es mayor que 1, en las horas de más sol el inversor recorta la potencia.</p>
+          <p><span class="sello calculo">Cálculo</span> Relación CD/CA = potencia de paneles ÷ potencia del inversor. Si es mayor que 1, en las horas de más sol el inversor recorta la potencia. La ficha admite hasta 15 kW de paneles en este modelo.</p>
         </details>
       </section>
 
@@ -157,16 +162,18 @@
           <div class="cot-paso-num"><button type="button" data-d="-1" data-c="bat" aria-label="Menos">−</button><output id="o-bat">—</output><button type="button" data-d="1" data-c="bat" aria-label="Más">+</button></div>
         </div>
         <div class="cot-campo">
-          <label for="i-dod">Profundidad de descarga, DoD <span class="sello confirmar">Por confirmar</span></label>
+          <label for="i-dod">Profundidad de descarga, DoD <span class="sello oficial">Dato oficial</span></label>
           <input type="number" id="i-dod" step="0.05" min="0.3" max="1" inputmode="decimal">
         </div>
         <div class="cot-kpis">
           <div><span>Energía útil</span><b id="o-butil">—</b></div>
           <div><span>Respaldo con tu consumo promedio</span><b id="o-bhoras">—</b></div>
         </div>
+        <ul class="cot-checks" id="chk-bat"></ul>
         <details class="cot-formula"><summary>Fórmulas y límites</summary>
           <p><span class="sello calculo">Cálculo</span> E<sub>útil</sub> = cantidad · E<sub>batería</sub> · DoD · Respaldo = E<sub>útil</sub> ÷ (E<sub>día</sub> ÷ 24).</p>
-          <p><span class="sello confirmar">Por confirmar</span> Supone consumo parejo durante el día; un minisplit encendido de noche lo reduce. La DoD real la define el fabricante.</p>
+          <p><span class="sello calculo">Cálculo</span> Banco en paralelo: V<sub>banco</sub> = 51.2 V y Ah<sub>banco</sub> = cantidad · 392 Ah (la ficha permite hasta 6 en paralelo).</p>
+          <p><span class="sello confirmar">Por confirmar</span> Supone consumo parejo durante el día; un minisplit encendido de noche lo reduce.</p>
         </details>
       </section>
 
@@ -199,15 +206,17 @@
         </div>
         <table class="cot-tabla" id="tabla-precio"></table>
         <div class="cot-kpis">
+          <div><span>Energía que dejas de comprar al año</span><b id="o-ahkwh">—</b></div>
           <div><span>Ahorro estimado por año</span><b id="o-ahorro">—</b></div>
           <div><span>Retorno simple</span><b id="o-retorno">—</b></div>
         </div>
         <div class="cot-grafica"><canvas id="g-retorno" aria-label="Flujo acumulado de la inversión por año" role="img"></canvas></div>
         <details class="cot-formula"><summary>Fórmulas y supuestos</summary>
           <p><span class="sello calculo">Cálculo</span> Instalación = equipo · 40 % · Total = (equipo + instalación) · 1.16 · Ahorro anual = mín(generación, consumo) · 365 · tarifa · Retorno = total ÷ ahorro anual.</p>
-          <p><span class="sello confirmar">Por confirmar</span> Sin cambios de tarifa ni degradación de paneles; la tarifa real de la CFE es escalonada. Proveedor, enlace y fecha de consulta de los precios están pendientes.</p>
+          <p><span class="sello confirmar">Por confirmar</span> Sin cambios de tarifa ni degradación de paneles; la tarifa real de la CFE es escalonada. Precio del panel: SYSCOM, 9 nov 2026; inversor, batería y cargador: Excel del proyecto.</p>
         </details>
-        <button type="button" class="btn btn-primario cot-pdf" disabled>Reporte PDF · próximamente</button>
+        <button type="button" class="btn btn-primario cot-pdf" id="b-pdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6M9 14h6M9 17h4"/></svg>Generar reporte PDF</button>
+        <p class="cot-nota cot-pdf-nota">Se abre la propuesta en una pestaña nueva, lista para imprimir o guardar como PDF.</p>
       </section>
     </div>
 
@@ -243,9 +252,9 @@
 <script src="js/vendor/three.min.js"></script>
 <script src="js/vendor/OrbitControls.js"></script>
 <script src="js/vendor/chart.umd.min.js"></script>
-<script src="js/cot-datos.js?v=20261201"></script>
-<script src="js/cot-calculo.js?v=20261124"></script>
+<script src="js/cot-datos.js?v=20261204"></script>
+<script src="js/cot-calculo.js?v=20261204"></script>
 <script src="js/cot-3d.js?v=20261201d"></script>
-<script src="js/cot-app.js?v=20261201b"></script>
+<script src="js/cot-app.js?v=20261204"></script>
 </body>
 </html>

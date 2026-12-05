@@ -13,39 +13,56 @@ window.SV_DATOS = {
     epson: 'Epson PowerLite E20, manual del usuario, «Especificaciones eléctricas del proyector»: 345 W en modo Alta y 235 W en modo ECO a 100–120 V (files.support.epson.com, consultado el 1 dic 2026)',
     hp: 'HP LaserJet Pro M404dn (W1A53A), especificaciones del fabricante: 495 W imprimiendo y 5.5 W en espera (hp.com, consultado el 1 dic 2026)',
     imbera: 'Imbera VR17 Inverter, ficha técnica: consumo de 2.403 kWh cada 24 h y compresor de 255 W (consultado el 1 dic 2026). En el cotizador: 255 W × 9.42 h equivalentes = 2.403 kWh/día',
+    syscom: 'SYSCOM (syscom.mx), distribuidor mayorista en México: catálogo de módulos solares y fichas de producto',
+    growatt: 'Growatt, ficha técnica MIN 7000~10000TL-X2: 600 V máx., ventana MPPT 60–550 V, 3 MPPT, 16 A por MPPT (24 A de cortocircuito), sin entrada de baterías (consultada el 4 dic 2026)',
+    leapton: 'SYSCOM, ficha del módulo Leapton LP210*210M66NB730W: Voc 49.4 V, Isc 18.74 A, Vmp 41.4 V, Imp 17.63 A, 2384 × 1303 × 33 mm (consultada el 4 dic 2026)',
+    epcom: 'SYSCOM, ficha de la batería Epcom Power Line RES39220K: 20.07 kWh, 51.2 V, 392 Ah, hasta 6 en paralelo, 6000 ciclos al 90 % (consultada el 4 dic 2026)',
     tecnolite: 'Tecnolite T8-LED120/18W/40, ficha técnica: tubo LED T8 de 18 W y 120 cm (consultado el 1 dic 2026). Cada luminaria del dibujo lleva 2 tubos'
   },
 
-  /* ---------- Catálogo (del Excel del proyecto) ---------- */
+  /* ---------- Catálogo ----------
+     Modelos y precios del Excel del proyecto. Especificaciones de las fichas técnicas del fabricante o de SYSCOM.
+     precio_fuente: 'proveedor' = precio visto en el proveedor (con fecha) · 'excel' = precio del Excel del proyecto */
   catalogo: {
     inversor: {
-      marca: 'Growatt', modelo: 'MIN10000TLX2',
-      potencia_kW: 10, tension_V: 550,               // «Voltaje nominal (V)» en el Excel
-      precio: 13801,
-      proveedor: null, enlace: null, fecha: null,    // por confirmar
-      no_disponible: ['Ventana MPPT', 'Tensión máxima de entrada', 'Corriente máxima por entrada', 'Número de MPPT']
+      marca: 'Growatt', modelo: 'MIN 10000TL-X2', tipo: 'Inversor de interconexión a red (sin entrada de baterías)',
+      potencia_kW: 10, salida: '220 Vca monofásico', eficiencia: 98.1,
+      vmax_V: 600, vnom_V: 360, arranque_V: 80, mppt_min_V: 60, mppt_max_V: 550,
+      n_mppt: 3, cadenas_por_mppt: 1, imax_mppt_A: 16, isc_mppt_A: 24, pv_max_W: 15000, acepta_bateria: false,
+      tension_V: 550,                                  // el Excel lo llamaba «voltaje nominal»: es el límite alto de la ventana MPPT
+      precio: 13801, precio_fuente: 'excel',
+      proveedor: 'SYSCOM', enlace: 'https://www.syscom.mx/producto/MIN10000TLX2-GROWATT-225258.html', fecha: '4 dic 2026',
+      ficha: 'https://solarproof.com.au/datasheets/inverter_datasheet_growatt%20MIN_7000~10000TL-X2_datasheet-compressed.pdf',
+      precio_nota: 'Precio del Excel del proyecto. SYSCOM muestra el precio solo con sesión de distribuidor.',
+      no_disponible: []
     },
     panel: {
-      marca: 'Leapton', modelo: 'LP210210M66NB 730 W',
-      potencia_W: 730, tension_V: 49.4,               // «Voltaje nominal (V)» en el Excel
-      precio: 79848.53 / 34,                          // precio de tarima de 34 piezas ÷ 34 (Excel)
-      precio_nota: 'Tarima de 34 piezas: $79,848.53 ÷ 34',
-      proveedor: null, enlace: null, fecha: null,
-      no_disponible: ['Voc', 'Isc', 'Coeficiente de temperatura', 'Dimensiones (el dibujo 3D usa 2.38 × 1.30 m, por confirmar)']
+      marca: 'Leapton', modelo: 'LP210*210M66NB730W', tipo: 'Módulo bifacial, celda tipo N TOPCon, doble vidrio',
+      potencia_W: 730, voc_V: 49.4, isc_A: 18.74, vmp_V: 41.4, imp_A: 17.63,
+      medidas: '2384 × 1303 × 33 mm', peso_kg: 37.5, garantia: '25 años',
+      tension_V: 41.4,                                 // voltaje de operación (Vmp). Los 49.4 V del Excel son el Voc
+      precio: 80148.23 / 34, precio_fuente: 'proveedor',
+      precio_nota: 'Tarima de 34 piezas en SYSCOM: $80,148.23 + IVA ÷ 34',
+      proveedor: 'SYSCOM', enlace: 'https://www.syscom.mx/categories/66416', fecha: '9 nov 2026',
+      ficha: 'https://www.syscom.mx/productosinfo/247256',
+      no_disponible: ['Coeficientes de temperatura']
     },
     bateria: {
-      marca: 'Epcom Power Line by Ritar', modelo: 'RES39220K',
-      energia_kWh: 20, tension_V: 51.2,
-      precio: 53011.59,
-      proveedor: null, enlace: null, fecha: null,
-      no_disponible: ['Profundidad de descarga recomendada', 'Corriente máxima de descarga', 'Ciclos de vida']
+      marca: 'Epcom Power Line by Ritar', modelo: 'RES39220K', tipo: 'Batería de litio LiFePO4 para exterior',
+      energia_kWh: 20, energia_ficha_kWh: 20.07, tension_V: 51.2, ah: 392, max_paralelo: 6, ciclos: '6000 ciclos al 90 % de descarga', garantia: '7 años',
+      precio: 53011.59, precio_fuente: 'excel',
+      proveedor: 'SYSCOM', enlace: 'https://www.syscom.mx/productosinfo/254481', fecha: '4 dic 2026',
+      ficha: 'https://www.syscom.mx/productosinfo/254481',
+      precio_nota: 'Precio del Excel del proyecto. SYSCOM muestra el precio solo con sesión de distribuidor.',
+      no_disponible: ['Corriente máxima de descarga']
     },
     cargador: {
-      marca: 'BWD', modelo: 'Cargador de pared 7 kW',
+      marca: 'BWD', modelo: 'Cargador de pared 7 kW', tipo: 'Cargador de auto eléctrico',
       potencia_kW: 7, tension_V: 220,
-      precio: 6800,
+      precio: 6800, precio_fuente: 'excel',
       proveedor: null, enlace: null, fecha: null,
-      no_disponible: []
+      precio_nota: 'Precio del Excel del proyecto.',
+      no_disponible: ['Proveedor, enlace y fecha de consulta']
     },
     auto: { marca: 'BYD', modelo: 'Mini Dolphin', bateria_kWh: 30 }   // en el Excel aparece como «BYW Mini Dolphin»
   },
@@ -57,7 +74,7 @@ window.SV_DATOS = {
     tarifa:      { v: 4.067, sello: 'excel', txt: 'Tarifa usada en el Excel para el costo de carga del auto; reemplázala por la de tu recibo' },
     hsp:         { v: 5.5, sello: 'oficial', txt: 'Promedio nacional (ANES 2022); usa el de tu ciudad si lo tienes' },
     pr:          { v: 0.80, sello: 'supuesto', txt: 'Rendimiento global del sistema (pérdidas por temperatura, cables, suciedad e inversor)' },
-    dod:         { v: 0.90, sello: 'supuesto', txt: 'Fracción de la batería que se usa; confirmar con la ficha del fabricante' },
+    dod:         { v: 0.90, sello: 'oficial', txt: 'Profundidad de descarga: la ficha de la RES39220K garantiza 6000 ciclos al 90 %' },
     vida:        { v: 25, sello: 'supuesto', txt: 'Años del horizonte de la gráfica de retorno (sin degradación ni cambios de tarifa)' },
     latitud:     { v: 23.2, sello: 'supuesto', txt: 'Latitud de Mazatlán, Sin.; cámbiala por la de tu ubicación' }
   },
