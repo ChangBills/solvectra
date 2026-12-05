@@ -16,6 +16,8 @@ window.SV_DATOS = {
     syscom: 'SYSCOM (syscom.mx), distribuidor mayorista en México: catálogo de módulos solares y fichas de producto',
     growatt: 'Growatt, ficha técnica MIN 7000~10000TL-X2: 600 V máx., ventana MPPT 60–550 V, 3 MPPT, 16 A por MPPT (24 A de cortocircuito), sin entrada de baterías (consultada el 4 dic 2026)',
     leapton: 'SYSCOM, ficha del módulo Leapton LP210*210M66NB730W: Voc 49.4 V, Isc 18.74 A, Vmp 41.4 V, Imp 17.63 A, 2384 × 1303 × 33 mm (consultada el 4 dic 2026)',
+    hoymiles: 'Hoymiles, ficha técnica HYS-(3.8-11.5)LV-USG1 Series V1.8 (HYS-9.6LV-USG1): batería de 40–60 V y 200 A de carga/descarga, 550 V máx., ventana MPPT 125–500 V, arranque 150 V, 2 MPPT con 2 cadenas cada uno, 32 A por MPPT (40 A de cortocircuito), 14.4 kW de paneles (consultada el 4 dic 2026)',
+    hoymilesprecio: 'Tienda SYSCOM, catálogo Hoymiles: HYS9.6LVUSG1 a $71,537.15 con IVA, 40 disponibles (syscom.mx/tienda/imesei/productos/marca/HOYMILES, consultado el 4 dic 2026). Lo vende en kit con baterías Epcom de la línea RES (KITHYS9.6LVUSG1)',
     epcom: 'SYSCOM, ficha de la batería Epcom Power Line RES39220K: 20.07 kWh, 51.2 V, 392 Ah, hasta 6 en paralelo, 6000 ciclos al 90 % (consultada el 4 dic 2026)',
     tecnolite60: 'Tecnolite PAN-LEDZ/002/CCT, panel LED de 60 × 60 cm: 40 W (ficha del producto, consultada el 4 dic 2026)',
     lgpaquete: 'LG HVAC México, unidad paquete inverter (folleto 2026): 36,000 BTU/h con 2.8 kW de potencia de entrada nominal en enfriamiento (consultado el 4 dic 2026)',
@@ -38,6 +40,20 @@ window.SV_DATOS = {
       ficha: 'https://solarproof.com.au/datasheets/inverter_datasheet_growatt%20MIN_7000~10000TL-X2_datasheet-compressed.pdf',
       precio_nota: 'Precio del Excel del proyecto. SYSCOM muestra el precio solo con sesión de distribuidor.',
       no_disponible: []
+    },
+    /* Inversor híbrido: se usa en lugar del de red cuando el sistema lleva baterías */
+    inversor_hibrido: {
+      marca: 'Hoymiles', modelo: 'HYS-9.6LV-USG1', tipo: 'Inversor híbrido con entrada de baterías de 48 V',
+      potencia_kW: 9.6, salida: '220–240 Vca', eficiencia: 97.6,
+      vmax_V: 550, vnom_V: 380, arranque_V: 150, mppt_min_V: 125, mppt_max_V: 500,
+      n_mppt: 2, cadenas_por_mppt: 2, imax_mppt_A: 32, isc_mppt_A: 40, pv_max_W: 14400, acepta_bateria: true,
+      bat_min_V: 40, bat_max_V: 60, ibat_A: 200,
+      tension_V: 500,
+      precio: 71537.15 / 1.16, precio_fuente: 'proveedor',
+      precio_nota: 'SYSCOM: $71,537.15 con IVA ÷ 1.16',
+      proveedor: 'SYSCOM', enlace: 'https://www.syscom.mx/productosinfo/221662', fecha: '4 dic 2026',
+      ficha: 'https://hoymiles-oss.yongsy.com/uploads/2025/04/HYS-(3.8-11.5)LV-USG1-Series_Datasheet_EN_V1.8.pdf',
+      no_disponible: ['Comunicación con el BMS de la batería RES39220K (por confirmar con SYSCOM)']
     },
     panel: {
       marca: 'Leapton', modelo: 'LP210*210M66NB730W', tipo: 'Módulo bifacial, celda tipo N TOPCon, doble vidrio',

@@ -149,7 +149,8 @@
         </div>
         <ul class="cot-checks" id="chk-inv"></ul>
         <details class="cot-formula"><summary>Fórmulas</summary>
-          <p><span class="sello calculo">Cálculo</span> Relación CD/CA = potencia de paneles ÷ potencia del inversor. Si es mayor que 1, en las horas de más sol el inversor recorta la potencia. La ficha admite hasta 15 kW de paneles en este modelo.</p>
+          <p><span class="sello calculo">Cálculo</span> Relación CD/CA = potencia de paneles ÷ potencia del inversor. Si es mayor que 1, en las horas de más sol el inversor recorta la potencia. La ficha del Growatt admite hasta 15 kW de paneles y la del Hoymiles, 14.4 kW.</p>
+          <p><span class="sello oficial">Dato oficial</span> Sin baterías se usa el inversor de red Growatt MIN 10000TL-X2; con baterías, el híbrido Hoymiles HYS-9.6LV-USG1, que tiene entrada de baterías de 40–60 V (ficha del fabricante). Corriente por entrada MPPT = cadenas en esa entrada × I<sub>mp</sub>.</p>
         </details>
       </section>
 
@@ -213,7 +214,7 @@
         <div class="cot-grafica"><canvas id="g-retorno" aria-label="Flujo acumulado de la inversión por año" role="img"></canvas></div>
         <details class="cot-formula"><summary>Fórmulas y supuestos</summary>
           <p><span class="sello calculo">Cálculo</span> Instalación = equipo · 40 % · Total = (equipo + instalación) · 1.16 · Ahorro anual = mín(generación, consumo) · 365 · tarifa · Retorno = total ÷ ahorro anual.</p>
-          <p><span class="sello confirmar">Por confirmar</span> Sin cambios de tarifa ni degradación de paneles; la tarifa real de la CFE es escalonada. Precio del panel: SYSCOM, 9 nov 2026; inversor, batería y cargador: Excel del proyecto.</p>
+          <p><span class="sello confirmar">Por confirmar</span> Sin cambios de tarifa ni degradación de paneles; la tarifa real de la CFE es escalonada. Precio del panel: SYSCOM, 9 nov 2026; inversor híbrido: SYSCOM, 4 dic 2026; inversor de red, batería y cargador: Excel del proyecto.</p>
         </details>
         <button type="button" class="btn btn-primario cot-pdf" id="b-pdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6M9 14h6M9 17h4"/></svg>Generar reporte PDF</button>
         <p class="cot-nota cot-pdf-nota">Se abre la propuesta en una pestaña nueva, lista para imprimir o guardar como PDF.</p>
@@ -252,9 +253,9 @@
 <script src="js/vendor/three.min.js"></script>
 <script src="js/vendor/OrbitControls.js"></script>
 <script src="js/vendor/chart.umd.min.js"></script>
-<script src="js/cot-datos.js?v=20261204b"></script>
-<script src="js/cot-calculo.js?v=20261204"></script>
+<script src="js/cot-datos.js?v=20261204h"></script>
+<script src="js/cot-calculo.js?v=20261204h"></script>
 <script src="js/cot-3d.js?v=20261204"></script>
-<script src="js/cot-app.js?v=20261204b"></script>
+<script src="js/cot-app.js?v=20261204h"></script>
 </body>
 </html>

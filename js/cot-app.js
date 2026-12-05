@@ -18,8 +18,8 @@
   /* ---------- Estado ---------- */
   function inicial() {
     return {
-      edificio: 'casa',
-      aparatos: copiaAparatos('casa'),
+      edificio: 'aula',
+      aparatos: copiaAparatos('aula'),
       hsp: SUP.hsp.v, pr: SUP.pr.v, lat: SUP.latitud.v, gamma: 0, beta: 20, dia: 79, hora: 11,
       N: null, Ns: null, inv: 1, bat: 1, dod: SUP.dod.v, auto: false, cargas: 2, tarifa: SUP.tarifa.v,
       paso: 'consumo', interior: false
@@ -52,9 +52,19 @@
       </dl>
       ${eq.no_disponible && eq.no_disponible.length ? `<p class="ce-nd"><span class="sello nd">Dato no disponible</span> ${eq.no_disponible.join(' · ')}</p>` : ''}`;
   }
-  const P = CAT.panel, I = CAT.inversor, B = CAT.bateria;
+  const P = CAT.panel, B = CAT.bateria;
+  /* Inversor según el sistema: con baterías el híbrido (tiene entrada de 48 V); sin baterías el de red */
+  const invDe = (bat) => (bat > 0 ? CAT.inversor_hibrido : CAT.inversor);
+  let I = invDe(S.bat), invPintado = null;
+  const cuantosInv = (inv) => Math.min(3, Math.max(1, Math.ceil(S.aparatos.filter((a) => a.on).reduce((t, a) => t + a.n * a.W, 0) / 1000 / inv.potencia_kW - 1e-9)));
+  function pintaInversor() {
+    if (invPintado === I) return;
+    invPintado = I;
+    tarjetaEquipo($('eq-inversor'), I, [['Tipo', I.tipo], ['Potencia', `${I.potencia_kW} kW · ${I.salida}`], ['Ventana MPPT · máximo', `${I.mppt_min_V}–${I.mppt_max_V} V · ${I.vmax_V} V`],
+      ['Entradas', `${I.n_mppt} MPPT${I.cadenas_por_mppt > 1 ? ` (${I.cadenas_por_mppt} cadenas c/u)` : ''} de ${I.imax_mppt_A} A (Isc ${I.isc_mppt_A} A)`],
+      ['Baterías', I.acepta_bateria ? `${I.bat_min_V}–${I.bat_max_V} V · hasta ${I.ibat_A} A de carga y descarga` : 'No tiene entrada (inversor de red)']]);
+  }
   tarjetaEquipo($('eq-panel'), P, [['Potencia', `${P.potencia_W} W`], ['Operación (Vmp · Imp)', `${P.vmp_V} V · ${P.imp_A} A`], ['Circuito abierto · corto (Voc · Isc)', `${P.voc_V} V · ${P.isc_A} A`], ['Medidas', P.medidas]]);
-  tarjetaEquipo($('eq-inversor'), I, [['Potencia', `${I.potencia_kW} kW · ${I.salida}`], ['Ventana MPPT · máximo', `${I.mppt_min_V}–${I.mppt_max_V} V · ${I.vmax_V} V`], ['Entradas', `${I.n_mppt} MPPT de ${I.imax_mppt_A} A (Isc ${I.isc_mppt_A} A)`], ['Baterías', 'No tiene entrada (inversor de red)']]);
   tarjetaEquipo($('eq-bateria'), B, [['Energía', `${B.energia_kWh} kWh (ficha: ${B.energia_ficha_kWh} kWh)`], ['Voltaje · capacidad', `${B.tension_V} V · ${B.ah} Ah`], ['En paralelo', `hasta ${B.max_paralelo} baterías`], ['Vida útil', B.ciclos]]);
   tarjetaEquipo($('eq-auto'), CAT.cargador, [['Potencia', `${CAT.cargador.potencia_kW} kW`], ['Voltaje', `${CAT.cargador.tension_V} V`], ['Auto de referencia', `${CAT.auto.marca} ${CAT.auto.modelo} · ${CAT.auto.bateria_kWh} kWh`]]);
 
@@ -171,11 +181,10 @@
   selEd.addEventListener('click', (ev) => {
     const b = ev.target.closest('.ce-op'); if (!b || b.dataset.ed === S.edificio) return;
     S.edificio = b.dataset.ed; S.aparatos = copiaAparatos(S.edificio); S.N = null; S.Ns = null;
-    /* punto de partida congruente: inversores suficientes para la demanda y, fuera de la casa del Excel, sin baterías
-       (el inversor de red del catálogo no tiene entrada de baterías) */
-    const dem = S.aparatos.filter((a) => a.on).reduce((t, a) => t + a.n * a.W, 0) / 1000;
-    S.inv = Math.min(3, Math.max(1, Math.ceil(dem / CAT.inversor.potencia_kW - 1e-9)));
-    S.bat = S.edificio === 'casa' ? 1 : 0;
+    /* punto de partida congruente: con baterías en la casa (Excel) y en el aula (el aire sigue después de la puesta de sol),
+       con inversor híbrido; escuela, oficina y tienda sin baterías, con inversor de red; inversores suficientes para la demanda */
+    S.bat = S.edificio === 'casa' || S.edificio === 'aula' ? 1 : 0;
+    S.inv = cuantosInv(invDe(S.bat));
     if (hay3D) { casa.setInversores(S.inv); casa.setBaterias(S.bat); casa.setEdificio(S.edificio); cap = casa.capacidad(); S.aparatos.forEach((a) => casa.setAparato(a.id, a.on)); }
     pintaLista(); textosEdificio(); $('cot-pista').classList.remove('oculta');
     calcula();
@@ -232,7 +241,12 @@
     const c = b.dataset.c, d = +b.dataset.d;
     if (c === 'ns') S.Ns = Math.max(1, Math.min(Math.max(1, S.N), (S.Ns || 1) + d));
     if (c === 'inv') { S.inv = Math.max(1, Math.min(3, S.inv + d)); if (hay3D) casa.setInversores(S.inv); }
-    if (c === 'bat') { S.bat = Math.max(0, Math.min(3, S.bat + d)); if (hay3D) casa.setBaterias(S.bat); }
+    if (c === 'bat') {
+      const antes = S.bat;
+      S.bat = Math.max(0, Math.min(3, S.bat + d)); if (hay3D) casa.setBaterias(S.bat);
+      /* al pasar de sin baterías a con baterías (o al revés) cambia el inversor: se rehacen cantidad y cadenas */
+      if (!antes !== !S.bat) { S.inv = cuantosInv(invDe(S.bat)); S.Ns = null; if (hay3D) casa.setInversores(S.inv); }
+    }
     calcula();
   }));
   $('b-sug').addEventListener('click', () => { S.N = Math.min(cap.total, Math.max(1, ultimo.sug)); $('i-n').value = S.N; if (hay3D) casa.setPaneles(S.N); S.Ns = null; calcula(); });
@@ -275,13 +289,14 @@
     const es = casa.estadoSol();
     /* producción idealizada: 1000 W/m² en incidencia normal con cielo despejado (supuesto) */
     const kW = ((S.N || 0) * CAT.panel.potencia_W * S.pr * es.cos) / 1000;
-    const kWinv = Math.min(kW, CAT.inversor.potencia_kW * S.inv);
+    const kWinv = Math.min(kW, I.potencia_kW * S.inv);
     casa.setFlujo(kWinv);
     pon('h-prod', `${f1.format(kWinv)} kW`);
     pon('h-sol', es.alt > 0 ? `Sol a ${f0.format(es.alt * 180 / Math.PI)}° de altura` : 'Noche: sin producción');
   }
 
   function calcula() {
+    I = invDe(S.bat); pintaInversor();
     const c = K.consumo(S.aparatos);
     const ev = K.auto(CAT.auto.bateria_kWh, CAT.cargador.potencia_kW, S.auto ? S.cargas : 0, S.tarifa);
     const eDia = c.kWh_dia + (S.auto ? ev.kWh_dia : 0);
@@ -295,11 +310,11 @@
     const ar = K.arreglo(S.N, S.Ns, P, I, S.inv);
     const bc = K.banco(S.bat, B);
     const gen = K.generacion(S.N, CAT.panel.potencia_W, hspEf, S.pr);
-    const inv = K.inversor(S.N, CAT.panel.potencia_W, CAT.inversor.potencia_kW, S.inv, c.demanda_kW + (S.auto ? CAT.cargador.potencia_kW : 0));
+    const inv = K.inversor(S.N, CAT.panel.potencia_W, I.potencia_kW, S.inv, c.demanda_kW + (S.auto ? CAT.cargador.potencia_kW : 0));
     const bt = K.baterias(S.bat, CAT.bateria.energia_kWh, S.dod, eDia);
     const lineas = [
       { concepto: `Panel ${CAT.panel.marca} ${CAT.panel.potencia_W} W`, precio: CAT.panel.precio, q: S.N },
-      { concepto: `Inversor ${CAT.inversor.marca} ${CAT.inversor.modelo}`, precio: CAT.inversor.precio, q: S.inv },
+      { concepto: `Inversor ${I.marca} ${I.modelo}`, precio: I.precio, q: S.inv },
       { concepto: `Batería ${CAT.bateria.modelo} ${CAT.bateria.energia_kWh} kWh`, precio: CAT.bateria.precio, q: S.bat }
     ];
     if (S.auto) lineas.push({ concepto: `Cargador ${CAT.cargador.marca} ${CAT.cargador.potencia_kW} kW`, precio: CAT.cargador.precio, q: 1 });
@@ -343,8 +358,8 @@
       chk(ar.okVmax, `Voltaje máximo de cadena (Voc): ${f1.format(ar.Voc_cadena)} V ${ar.okVmax ? '≤' : '>'} ${I.vmax_V} V del inversor.${ar.okVmax ? '' : ` Usa como máximo ${ar.nsMax} paneles por cadena.`}`),
       chk(ar.okMppt, `Voltaje de operación (Vmp): ${f1.format(ar.Vmp_cadena)} V ${ar.okMppt ? 'dentro de' : 'fuera de'} la ventana MPPT de ${I.mppt_min_V}–${I.mppt_max_V} V.`),
       chk(ar.okEntradas, ar.okEntradas ? `${ar.Np} cadena${ar.Np > 1 ? 's' : ''} para ${ar.entradas} entradas MPPT del inversor.` : `${ar.Np} cadenas y solo hay ${ar.entradas} entradas MPPT: pon más paneles por cadena o agrega un inversor.`),
-      chk(ar.okImp, `Corriente de cada cadena: ${P.imp_A} A frente a ${I.imax_mppt_A} A por entrada. ${ar.okImp ? '' : `A pleno sol el inversor aprovecha hasta ${I.imax_mppt_A} A (recorte de hasta ${f0.format(ar.recorteI * 100)} % en esas horas).`}`, 'aviso'),
-      chk(ar.okIsc, `Corriente de cortocircuito: ${P.isc_A} A ${ar.okIsc ? '≤' : '>'} ${I.isc_mppt_A} A que soporta cada entrada.`)
+      chk(ar.okImp, `Corriente por entrada MPPT: ${ar.porMppt > 1 ? `${ar.porMppt} cadenas × ${P.imp_A} A = ` : ''}${f2.format(ar.I_mppt)} A ${ar.okImp ? '≤' : 'frente a'} ${I.imax_mppt_A} A. ${ar.okImp ? '' : `A pleno sol el inversor aprovecha hasta ${I.imax_mppt_A} A (recorte de hasta ${f0.format(ar.recorteI * 100)} % en esas horas).`}`, 'aviso'),
+      chk(ar.okIsc, `Corriente de cortocircuito por entrada: ${f2.format(ar.Isc_mppt)} A ${ar.okIsc ? '≤' : '>'} ${I.isc_mppt_A} A que soporta.`)
     ].join('');
     /* 4. inversor */
     pon('o-inv', String(S.inv)); pon('o-pinv', `${f0.format(inv.pInv_kW)} kW`); pon('o-cdca', f2.format(inv.cdca));
@@ -353,15 +368,16 @@
       chk(inv.cubreDemanda, inv.cubreDemanda ? `Cubre la demanda si todo se enciende a la vez (${f2.format(demTot)} kW).` : `No cubre la demanda simultánea de ${f2.format(demTot)} kW: agrega un inversor o reduce cargas al mismo tiempo.`),
       chk(inv.cdca <= 1, inv.cdca <= 1 ? `Los paneles (${f2.format(inv.pInst_kW)} kW) no superan la potencia del inversor.` : `Los paneles (${f2.format(inv.pInst_kW)} kW) superan al inversor: en las horas de más sol se recorta la potencia.`, 'aviso'),
       chk(ar.okVmax && ar.okMppt && ar.okEntradas && ar.okIsc, ar.okVmax && ar.okMppt && ar.okEntradas && ar.okIsc ? `Compatible con el arreglo: voltajes, entradas y corriente de cortocircuito dentro de la ficha.` : `Revisa el arreglo en el paso de paneles: algún límite de la ficha no se cumple.`),
-      chk(ar.okImp, `Corriente por entrada: ${P.imp_A} A del panel frente a ${I.imax_mppt_A} A del inversor.`, 'aviso'),
-      chk(!S.bat || I.acepta_bateria, S.bat ? `Este inversor es de interconexión a red y su ficha no tiene entrada de baterías: para usarlas se necesita un inversor híbrido o un cargador de baterías (no incluido).` : `Sin baterías: el inversor de red es suficiente.`, 'aviso')
+      chk(ar.okImp, `Corriente por entrada: ${f2.format(ar.I_mppt)} A del arreglo frente a ${I.imax_mppt_A} A del inversor.`, 'aviso'),
+      chk(true, S.bat ? `Con baterías: se usa el inversor híbrido ${I.marca} ${I.modelo}, que tiene entrada de baterías de ${I.bat_min_V}–${I.bat_max_V} V.` : `Sin baterías: basta un inversor de red. Si agregas baterías, el cotizador cambia al inversor híbrido.`)
     ].join('');
     /* 5. baterías */
     pon('o-bat', String(S.bat)); pon('o-butil', `${f1.format(bt.util_kWh)} kWh`);
     $('chk-bat').innerHTML = S.bat ? [
       chk(true, `Banco: ${bc.enParalelo ? `${bc.q} baterías en paralelo` : '1 batería'} · ${f1.format(bc.V)} V · ${f0.format(bc.Ah)} Ah · ${f0.format(bc.kWh)} kWh. En paralelo se conserva el voltaje y se suman los Ah.`),
       chk(bc.ok, bc.ok ? `${bc.q} de máximo ${B.max_paralelo} en paralelo que permite su BMS.` : `Son más de ${B.max_paralelo} en paralelo: la ficha no lo permite.`),
-      chk(I.acepta_bateria, `El inversor ${I.marca} ${I.modelo} no tiene entrada de baterías: el banco necesita un inversor híbrido de ${f1.format(bc.V)} V (no incluido en el presupuesto).`, 'aviso')
+      chk(bc.V >= I.bat_min_V && bc.V <= I.bat_max_V, `Voltaje del banco: ${f1.format(bc.V)} V dentro del rango de ${I.bat_min_V}–${I.bat_max_V} V del inversor ${I.marca} ${I.modelo}.`),
+      chk(false, `Comunicación entre inversor y BMS de la batería: por confirmar con SYSCOM (lo vende en kit con baterías Epcom de la misma línea RES).`, 'aviso')
     ].join('') : `<li class="nd">Sin baterías: el sistema entrega la energía solar directo a tus aparatos y a la red.</li>`;
     pon('o-bhoras', S.bat ? `${f1.format(bt.horas)} h` : 'Sin baterías');
     /* 6. auto */
@@ -394,14 +410,14 @@
       presupuesto: Object.assign({ lineas }, pr),
       retorno: { ahorro_anual: rt.ahorro_anual, anios: fin(rt.anios) ? rt.anios : null, cubierto: rt.cubierto_kWh_dia, kWhAnio, flujo: rt.flujo, tarifa: S.tarifa, vida: SUP.vida.v },
       supuestos: { instalacion: SUP.instalacion.v, iva: SUP.iva.v },
-      catalogo: CAT, fuentes: D.fuentes
+      catalogo: Object.assign({}, CAT, { inversor: I }), fuentes: D.fuentes
     };
     pon('o-retorno', fin(rt.anios) ? `${f1.format(rt.anios)} años` : '—');
     /* resumen y valores de los pasos */
     pon('r-consumo', `${f1.format(eDia)} kWh/día`); pon('r-paneles', `${S.N} · ${(inv.pInst_kW >= 10 ? f1 : f2).format(inv.pInst_kW)} kW`);
     pon('r-total', mxn.format(pr.total)); pon('r-retorno', fin(rt.anios) ? `${f1.format(rt.anios)} años` : '—');
     pon('pv-consumo', `${f1.format(eDia)} kWh/día`); pon('pv-sol', `${f1.format(hspEf)} h`); pon('pv-paneles', `${S.N} × ${CAT.panel.potencia_W} W`);
-    pon('pv-inversor', `${S.inv} × ${CAT.inversor.potencia_kW} kW`); pon('pv-baterias', S.bat ? `${S.bat} × ${CAT.bateria.energia_kWh} kWh` : 'Sin baterías');
+    pon('pv-inversor', `${S.inv} × ${I.potencia_kW} kW`); pon('pv-baterias', S.bat ? `${S.bat} × ${CAT.bateria.energia_kWh} kWh` : 'Sin baterías');
     pon('pv-auto', S.auto ? `${S.cargas}/semana` : 'No'); pon('pv-precio', mxn.format(pr.total));
     horaYProduccion();
     if (S.paso === 'precio') grafica();

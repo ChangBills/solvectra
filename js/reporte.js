@@ -173,12 +173,14 @@
     <ul class="rp-checks">
       ${ok(ar.okVmax, `Voltaje máximo de cada cadena: ${f1.format(ar.Voc_cadena)} V (${ar.Ns} × ${P.voc_V} V) ${ar.okVmax ? '≤' : '>'} ${I.vmax_V} V que admite el inversor.`)}
       ${ok(ar.okMppt, `Voltaje de operación: ${f1.format(ar.Vmp_cadena)} V (${ar.Ns} × ${P.vmp_V} V), ${ar.okMppt ? 'dentro de' : 'fuera de'} la ventana MPPT de ${I.mppt_min_V}–${I.mppt_max_V} V.`)}
-      ${ok(ar.okEntradas, `${ar.Np} ${ar.Np === 1 ? 'cadena' : 'cadenas'} para ${ar.entradas} entradas MPPT (una cadena por entrada).`)}
-      ${ok(ar.okIsc, `Corriente de cortocircuito por entrada: ${P.isc_A} A ${ar.okIsc ? '≤' : '>'} ${I.isc_mppt_A} A que soporta el inversor.`)}
-      ${ok(ar.okImp, `Corriente de operación por entrada: ${P.imp_A} A del panel frente a ${I.imax_mppt_A} A que aprovecha el inversor.${ar.okImp ? '' : ` A pleno sol se recorta hasta ${f0.format(ar.recorteI * 100)} % de la corriente en esas horas; es un recorte pequeño y no daña el equipo.`}`, 'aviso')}
+      ${ok(ar.okEntradas, `${ar.Np} ${ar.Np === 1 ? 'cadena' : 'cadenas'} para ${ar.entradas} entradas MPPT (${I.n_mppt} MPPT${I.cadenas_por_mppt > 1 ? ` con hasta ${I.cadenas_por_mppt} cadenas cada uno` : ', una cadena por entrada'}).`)}
+      ${ok(ar.okIsc, `Corriente de cortocircuito por entrada: ${(ar.porMppt || 1) > 1 ? `${ar.porMppt} × ${P.isc_A} A = ` : ''}${f2.format(ar.Isc_mppt || P.isc_A)} A ${ar.okIsc ? '≤' : '>'} ${I.isc_mppt_A} A que soporta el inversor.`)}
+      ${ok(ar.okImp, `Corriente de operación por entrada: ${(ar.porMppt || 1) > 1 ? `${ar.porMppt} × ${P.imp_A} A = ` : ''}${f2.format(ar.I_mppt || P.imp_A)} A ${ar.okImp ? '≤' : 'frente a'} ${I.imax_mppt_A} A que aprovecha el inversor.${ar.okImp ? '' : ` A pleno sol se recorta hasta ${f0.format(ar.recorteI * 100)} % de la corriente en esas horas; es un recorte pequeño y no daña el equipo.`}`, 'aviso')}
       ${ok(R.inversor.cubreDemanda, `Potencia: ${f0.format(R.inversor.pInv_kW)} kW de inversor ${R.inversor.cubreDemanda ? '≥' : '<'} ${f2.format(cs.demTot)} kW de demanda máxima.`)}
       ${ok(R.inversor.cdca <= 1, `Relación CD/CA de ${f2.format(R.inversor.cdca)}: ${R.inversor.cdca <= 1 ? 'los paneles no superan al inversor.' : 'los paneles superan al inversor y en las horas de más sol se recorta potencia.'}`, 'aviso')}
-      ${bt.q ? ok(I.acepta_bateria, `Baterías: el ${esc(I.marca)} ${esc(I.modelo)} es de interconexión a red y su ficha no tiene entrada de baterías. El banco de ${f1.format(bt.banco.V)} V necesita un inversor híbrido o un cargador de baterías.`, 'aviso') : ''}
+      ${bt.q && I.acepta_bateria ? ok(bt.banco.V >= I.bat_min_V && bt.banco.V <= I.bat_max_V, `Baterías: banco de ${f1.format(bt.banco.V)} V dentro del rango de ${I.bat_min_V}–${I.bat_max_V} V de la entrada de baterías del inversor híbrido ${esc(I.marca)} ${esc(I.modelo)}.`) : ''}
+      ${bt.q && I.acepta_bateria ? ok(false, 'Comunicación entre el inversor y el BMS de la batería: por confirmar con el distribuidor (SYSCOM vende este inversor en kit con baterías Epcom de la misma línea RES).', 'aviso') : ''}
+      ${bt.q && !I.acepta_bateria ? ok(I.acepta_bateria, `Baterías: el ${esc(I.marca)} ${esc(I.modelo)} es de interconexión a red y su ficha no tiene entrada de baterías. El banco de ${f1.format(bt.banco.V)} V necesita un inversor híbrido o un cargador de baterías.`, 'aviso') : ''}
       ${bt.q ? ok(bt.banco.ok, `Banco de baterías: ${bt.q} de máximo ${B.max_paralelo} en paralelo que permite su BMS.`) : ''}
     </ul>
     <p class="rp-nota">${okCompat ? 'El arreglo cumple los límites de voltaje y corriente de la ficha del inversor.' : 'Hay límites de la ficha que no se cumplen: el arreglo debe ajustarse en el cotizador.'} El voltaje en circuito abierto sube con el frío; como la ficha del panel disponible no trae su coeficiente de temperatura, conviene conservar margen bajo los ${I.vmax_V} V.</p>
@@ -202,7 +204,7 @@
     <p>Todos los equipos son modelos comerciales que se venden hoy en México. Las especificaciones vienen de la ficha técnica del fabricante o del distribuidor; cada precio indica de dónde salió.</p>
     <div class="rp-comps">
       ${ficha('Panel solar', P, [['Potencia', `${P.potencia_W} W`], ['Operación (Vmp · Imp)', `${P.vmp_V} V · ${P.imp_A} A`], ['Circuito abierto · cortocircuito', `${P.voc_V} V · ${P.isc_A} A`], ['Medidas · peso', `${P.medidas} · ${P.peso_kg} kg`], ['Garantía', P.garantia]])}
-      ${ficha('Inversor', I, [['Potencia de salida', `${I.potencia_kW} kW · ${I.salida}`], ['Voltaje máximo de entrada', `${I.vmax_V} V`], ['Ventana MPPT', `${I.mppt_min_V}–${I.mppt_max_V} V (arranque ${I.arranque_V} V)`], ['Entradas', `${I.n_mppt} MPPT · ${I.imax_mppt_A} A (cortocircuito ${I.isc_mppt_A} A)`], ['Eficiencia máxima', `${f1.format(I.eficiencia)} %`]])}
+      ${ficha('Inversor', I, [['Potencia de salida', `${I.potencia_kW} kW · ${I.salida}`], ['Voltaje máximo de entrada', `${I.vmax_V} V`], ['Ventana MPPT', `${I.mppt_min_V}–${I.mppt_max_V} V (arranque ${I.arranque_V} V)`], ['Entradas', `${I.n_mppt} MPPT${I.cadenas_por_mppt > 1 ? ` · ${I.cadenas_por_mppt} cadenas c/u` : ''} · ${I.imax_mppt_A} A (cortocircuito ${I.isc_mppt_A} A)`], ['Baterías', I.acepta_bateria ? `${I.bat_min_V}–${I.bat_max_V} V · ${I.ibat_A} A de carga y descarga` : 'Sin entrada de baterías (inversor de red)'], ['Eficiencia máxima', `${f1.format(I.eficiencia)} %`]])}
       ${bt.q ? ficha('Batería', B, [['Energía', `${B.energia_kWh} kWh (ficha: ${B.energia_ficha_kWh} kWh)`], ['Voltaje · capacidad', `${B.tension_V} V · ${B.ah} Ah`], ['Conexión', `hasta ${B.max_paralelo} en paralelo`], ['Vida útil', B.ciclos], ['Garantía', B.garantia]]) : ''}
       ${R.auto ? ficha('Cargador de auto', G, [['Potencia', `${G.potencia_kW} kW`], ['Voltaje', `${G.tension_V} V`], ['Auto de referencia', `${esc(C.auto.marca)} ${esc(C.auto.modelo)} · ${C.auto.bateria_kWh} kWh`]]) : ''}
     </div>
@@ -245,7 +247,7 @@
       <li><b>Consumo.</b> ${supuesto ? 'Cantidades y horas de uso de un caso de estudio típico; deben confirmarse con un inventario en sitio.' : 'Horas de uso típicas de la tabla de la CFE.'} La demanda máxima supone todos los equipos encendidos a la vez.</li>
       <li><b>Ahorro.</b> Tarifa fija de ${mxn2.format(rt.tarifa)} por kWh; la tarifa real de la CFE es escalonada y cambia con el tiempo. No se consideran degradación de los paneles, mantenimiento ni inflación.</li>
       <li><b>Baterías.</b> Respaldo calculado con el consumo promedio por hora; equipos grandes encendidos de noche lo reducen. Profundidad de descarga del ${f0.format(bt.dod * 100)} % (ficha del fabricante).${bt.q && !I.acepta_bateria ? ' El inversor propuesto no admite baterías.' : ''}</li>
-      <li><b>Precios.</b> Panel: SYSCOM, ${esc(P.fecha)}. Inversor y batería: Excel del proyecto${B.proveedor ? `, con producto verificado en ${esc(B.proveedor)}` : ''}. Pueden cambiar sin aviso.</li>
+      <li><b>Precios.</b> Panel: SYSCOM, ${esc(P.fecha)}. Inversor: ${I.precio_fuente === 'proveedor' ? `${esc(I.proveedor)}, ${esc(I.fecha)}` : 'Excel del proyecto'}. Batería: Excel del proyecto${B.proveedor ? `, con producto verificado en ${esc(B.proveedor)}` : ''}. Precios de SYSCOM con IVA divididos entre 1.16. Pueden cambiar sin aviso.</li>
       <li><b>Instalación.</b> ${f0.format(R.supuestos.instalacion * 100)} % del costo del equipo, del Excel del proyecto; incluye estructura, cableado, protecciones y mano de obra.</li>
       <li><b>Alcance.</b> Dimensionamiento y cotización preliminares. No sustituyen la visita técnica, el cálculo estructural del techo, el diseño de protecciones ni el trámite de interconexión con la CFE.</li>
     </ul>
@@ -257,14 +259,14 @@
     ['Tabla de consumos de aparatos de la CFE', R.fuentes.cfe],
     ['Horas solares pico', R.fuentes.hsp],
     ['Panel Leapton 730 W', R.fuentes.leapton],
-    ['Inversor Growatt MIN 10000TL-X2', R.fuentes.growatt],
+    ...(I.acepta_bateria ? [['Inversor híbrido Hoymiles HYS-9.6LV-USG1', R.fuentes.hoymiles], ['Precio del inversor híbrido', R.fuentes.hoymilesprecio]] : [['Inversor Growatt MIN 10000TL-X2', R.fuentes.growatt]]),
     ['Batería Epcom RES39220K', R.fuentes.epcom],
     ['Distribuidor', R.fuentes.syscom],
     ...fuentesUsadas.filter((k) => k !== 'cfe' && R.fuentes[k]).map((k) => ['Equipo del caso de estudio', R.fuentes[k]]),
     ['Presupuesto base', R.fuentes.excel]
   ];
   const anexos = `
-  <section class="rp-sec rp-nueva">
+  <section class="rp-sec rp-sigue">
     <p class="rp-num">A</p><h2>Anexo A · Memoria de cálculo</h2>
     <p>Cada resultado del reporte sale de estas fórmulas, con los valores de esta propuesta. Sirven para comprobarlo a mano.</p>
     <table class="rp-tabla rp-tabla-form">

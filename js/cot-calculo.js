@@ -90,21 +90,30 @@
   function arreglo(N, Ns, panel, inv, qInv) {
     Ns = Math.max(1, Math.min(N || 1, Ns));
     const Np = N > 0 ? Math.ceil(N / Ns) : 0;
-    const Vmp = Ns * panel.vmp_V, Voc = Ns * panel.voc_V, entradas = (qInv || 1) * inv.n_mppt * inv.cadenas_por_mppt;
+    const nm = (qInv || 1) * inv.n_mppt, entradas = nm * inv.cadenas_por_mppt;
+    /* cadenas repartidas entre los MPPT: en la entrada más cargada quedan porMppt cadenas en paralelo (se suman sus corrientes) */
+    const porMppt = Np > 0 ? Math.ceil(Np / nm) : 0, Impp = porMppt * panel.imp_A, Iscm = porMppt * panel.isc_A;
+    const Vmp = Ns * panel.vmp_V, Voc = Ns * panel.voc_V;
     return {
       Ns, Np, completo: N % Ns === 0, Vmp_cadena: Vmp, Voc_cadena: Voc,
-      I_arreglo: Np * panel.imp_A, Isc_arreglo: Np * panel.isc_A, entradas,
+      I_arreglo: Np * panel.imp_A, Isc_arreglo: Np * panel.isc_A, entradas, porMppt, I_mppt: Impp, Isc_mppt: Iscm,
       okVmax: Voc <= inv.vmax_V, okMppt: Vmp >= inv.mppt_min_V && Vmp <= inv.mppt_max_V, okArranque: Vmp >= inv.arranque_V,
-      okEntradas: Np <= entradas, okImp: panel.imp_A <= inv.imax_mppt_A, okIsc: panel.isc_A <= inv.isc_mppt_A,
-      recorteI: Math.max(0, 1 - inv.imax_mppt_A / panel.imp_A), nsMax: Math.floor(inv.vmax_V / panel.voc_V)
+      okEntradas: Np <= entradas, okImp: Impp <= inv.imax_mppt_A, okIsc: Iscm <= inv.isc_mppt_A,
+      recorteI: Impp > 0 ? Math.max(0, 1 - inv.imax_mppt_A / Impp) : 0,
+      nsMax: Math.min(Math.floor(inv.vmax_V / panel.voc_V), Math.floor(inv.mppt_max_V / panel.vmp_V))
     };
   }
-  /* Paneles por cadena iniciales: el menor Ns que deja Np ≤ entradas del inversor sin pasar el voltaje máximo,
-     prefiriendo un divisor de N para que todas las cadenas queden iguales */
+  /* Paneles por cadena iniciales: primero intenta una sola cadena por MPPT (sin sumar corrientes) y, si no alcanza,
+     usa todas las entradas; dentro de cada intento prefiere un divisor de N para que las cadenas queden iguales */
   function nsInicial(N, panel, inv, qInv) {
-    const entradas = (qInv || 1) * inv.n_mppt * inv.cadenas_por_mppt, nsMax = Math.max(1, Math.floor(inv.vmax_V / panel.voc_V));
-    const nsMin = Math.max(1, Math.ceil(N / entradas), Math.ceil(inv.arranque_V / panel.vmp_V));
-    for (let k = nsMin; k <= Math.min(N, nsMax); k++) if (N % k === 0) return k;
+    const nm = (qInv || 1) * inv.n_mppt, entradas = nm * inv.cadenas_por_mppt;
+    const nsMax = Math.max(1, Math.min(Math.floor(inv.vmax_V / panel.voc_V), Math.floor(inv.mppt_max_V / panel.vmp_V)));
+    const nsV = Math.ceil(Math.max(inv.arranque_V, inv.mppt_min_V) / panel.vmp_V);
+    for (const salidas of [nm, entradas]) {
+      const nsMin = Math.max(1, Math.ceil(N / salidas), nsV);
+      for (let k = nsMin; k <= Math.min(N, nsMax); k++) if (N % k === 0) return k;
+    }
+    const nsMin = Math.max(1, Math.ceil(N / entradas), nsV);
     return Math.min(N, Math.max(1, Math.min(nsMin, nsMax)));
   }
 
