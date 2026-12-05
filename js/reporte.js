@@ -42,23 +42,27 @@
   const enlace = (u) => (u ? `<a href="${esc(u)}">${esc(u.replace(/^https?:\/\/(www\.)?/, '').replace(/%20/g, ' '))}</a>` : '');
 
   /* ---------- Portada ---------- */
-  const celdas = Array.from({ length: 40 }, (_, i) => {
-    const c = i % 8, f = Math.floor(i / 8), t = (c + (4 - f)) / 11;
-    const col = t > 0.72 ? '#FFC22E' : t > 0.55 ? '#F5A300' : t > 0.38 ? '#2F80ED' : t > 0.2 ? '#0F4DBC' : '#8EC5FF';
+  /* símbolo «Amanecer en celdas»: celdas dentro de un círculo que van del azul al amarillo, como el logo */
+  const simbolo = Array.from({ length: 121 }, (_, i) => {
+    const c = i % 11, f = Math.floor(i / 11), t = (c + (10 - f)) / 20;
+    const col = t > 0.78 ? '#FFC22E' : t > 0.62 ? '#F5A300' : t > 0.47 ? '#2F80ED' : t > 0.3 ? '#0F4DBC' : '#8EC5FF';
     return `<i style="background:${col}"></i>`;
   }).join('');
   const portada = `
   <section class="rp-portada">
-    <header class="rp-p-cab"><img src="assets/solvectra-horizontal.svg" alt="Solvectra" width="236" height="55"><span>Folio ${folio}</span></header>
+    <div class="rp-p-simbolo" aria-hidden="true">${simbolo}</div>
+    <header class="rp-p-cab">
+      <img src="assets/solvectra-horizontal.svg" alt="Solvectra" width="236" height="55">
+      <dl><div><dt>Folio</dt><dd>${folio}</dd></div><div><dt>Fecha</dt><dd>${fechaTxt}</dd></div></dl>
+    </header>
     <div class="rp-p-centro">
       <p class="rp-p-tipo">Propuesta técnico-comercial</p>
       <h1>Sistema fotovoltaico para ${esc(lugar)}</h1>
-      <p class="rp-p-sub">${pn.N} paneles solares de ${P.potencia_W} W, ${f2.format(pn.pInst_kW)} kW instalados, para cubrir el ${f0.format(cob)} % de la energía que se usa cada día.</p>
-      <div class="rp-p-celdas" aria-hidden="true">${celdas}</div>
+      <p class="rp-p-sub">${pn.N} paneles solares de ${P.potencia_W} W (${f2.format(pn.pInst_kW)} kW) para cubrir el ${f0.format(cob)} % de la energía que se usa cada día.</p>
       <dl class="rp-p-cifras">
-        <div><dt>Inversión total</dt><dd>${mxn.format(pr.total)}</dd></div>
-        <div><dt>Ahorro por año</dt><dd>${rt.ahorro_anual > 0 ? mxn.format(rt.ahorro_anual) : '—'}</dd></div>
-        <div><dt>Recuperación</dt><dd>${anios}</dd></div>
+        <div><dt>Inversión total</dt><dd>${mxn.format(pr.total)}</dd><span>equipo, instalación e IVA</span></div>
+        <div><dt>Ahorro por año</dt><dd>${rt.ahorro_anual > 0 ? mxn.format(rt.ahorro_anual) : '—'}</dd><span>${f0.format(rt.kWhAnio)} kWh que ya no se compran</span></div>
+        <div><dt>Recuperación</dt><dd>${anios}</dd><span>retorno simple</span></div>
       </dl>
     </div>
     <footer class="rp-p-pie">
@@ -68,8 +72,8 @@
         <span>Matrícula ${ALUMNO.matricula} · Grupo ${ALUMNO.grupo}</span>
         <span>${ALUMNO.materia} · ${ALUMNO.escuela}</span>
       </div>
-      <div class="rp-p-fecha"><span>Fecha</span><b>${fechaTxt}</b><span>Caso: ${esc(R.edificio.nombre)}${supuesto ? ' (caso de estudio)' : ''}</span></div>
-      <p class="rp-p-legal">Situación problema «De estudiante de ingeniería a consultor en energía solar», ambientada en Photon Labs S.A. de C.V., empresa simulada con fines académicos. Esta es una cotización preliminar: no es un proyecto ejecutivo autorizado para construcción.</p>
+      <div class="rp-p-fecha"><span>Caso</span><b>${esc(R.edificio.nombre)}</b><span>${supuesto ? 'Caso de estudio' : 'Datos del cliente'}</span></div>
+      <p class="rp-p-legal">Situación problema «De estudiante de ingeniería a consultor en energía solar», ambientada en Photon Labs S.A. de C.V., empresa simulada con fines académicos. Cotización preliminar: no es un proyecto ejecutivo autorizado para construcción.</p>
     </footer>
   </section>`;
 
